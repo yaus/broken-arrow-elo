@@ -237,6 +237,7 @@ public static partial class Locale
         ("Ui.ClickThrough", "Lock and pass clicks through", "鎖定並讓滑鼠點擊穿透", "锁定并让鼠标点击穿透"),
         ("Ui.OverlayStats", "Detailed player stats", "詳細玩家統計", "详细玩家统计"),
         ("Ui.OverlayRoster", "Show player rows", "顯示玩家列表", "显示玩家列表"),
+        ("Ui.OverlayScale", "Overlay text and size", "浮窗文字與大小", "浮窗文字和大小"),
         ("Ui.OverlayOpacity", "Background opacity", "背景不透明度", "背景不透明度"),
         ("Ui.ResetOverlay", "Reset position and size", "重設位置與大小", "重置位置和大小"),
         ("Ui.CommunityApis", "Allow third-party APIs", "允許第三方 API", "允许第三方 API"),

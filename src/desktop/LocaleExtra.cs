@@ -196,6 +196,7 @@ public static partial class Locale
         ["Ui.ClickThrough"] = ("Bloquear y dejar pasar clics", "Verrouiller et laisser passer les clics", "Sperren und Klicks durchlassen", "Пропускать нажатия мыши", "ロックしてクリックを透過", "잠금 및 클릭 통과"),
         ["Ui.OverlayStats"] = ("Estadísticas detalladas", "Statistiques détaillées", "Spielerstatistiken", "Статистика игроков", "プレイヤー詳細統計", "플레이어 상세 통계"),
         ["Ui.OverlayRoster"] = ("Mostrar jugadores", "Afficher les joueurs", "Spielerliste anzeigen", "Показать игроков", "プレイヤー一覧", "플레이어 목록 표시"),
+        ["Ui.OverlayScale"] = ("Escala del panel", "Échelle du panneau", "Overlay-Größe", "Масштаб оверлея", "表示倍率", "오버레이 배율"),
         ["Ui.OverlayOpacity"] = ("Opacidad del fondo", "Opacité du fond", "Deckkraft des Hintergrunds", "Непрозрачность фона", "背景の不透明度", "배경 불투명도"),
         ["Ui.ResetOverlay"] = ("Restablecer posición y tamaño", "Rétablir la taille et la position", "Position und Größe zurücksetzen", "Сбросить положение и размер", "位置とサイズをリセット", "위치와 크기 초기화"),
         ["Ui.CommunityApis"] = ("Permitir API de terceros", "Autoriser les API tierces", "Drittanbieter-APIs erlauben", "Разрешить сторонние API", "外部 API を許可", "외부 API 허용"),

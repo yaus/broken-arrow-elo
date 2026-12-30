@@ -36,7 +36,7 @@ public partial class MatchOverlay : Window
         SetBits(HandleId, ExtendedStyle, locked ? bits | Transparent : bits & ~Transparent);
         LockState.Text = locked ? "🔒  Ctrl+Shift+L" : "✥  Ctrl+Shift+L";
         Handle.Cursor = locked ? Cursors.Arrow : Cursors.SizeAll;
-        Grip.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
+        WidthGrip.Visibility = Grip.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
     }
 
     internal void Place()
@@ -58,6 +58,17 @@ public partial class MatchOverlay : Window
         settings.OverlayTop = Top;
         Place();
         ((MainWindow)DataContext).SaveOverlayPosition();
+    }
+
+    internal void ScaleOverlay(object sender, DragDeltaEventArgs e)
+    {
+        if (settings.OverlayLocked) return;
+        settings.OverlayLeft = Left;
+        settings.OverlayTop = Top;
+        // DragDelta is measured in the scaled thumb's local coordinates.
+        double width = settings.OverlayWidth, height = ActualHeight / settings.OverlayScale;
+        double delta = (e.HorizontalChange * width + e.VerticalChange * height) / (width * width + height * height);
+        settings.OverlayScale *= 1 + delta;
     }
 
     void ResizeOverlay(object sender, DragDeltaEventArgs e)
@@ -154,7 +165,8 @@ public partial class MainWindow
     void ResetOverlay(object sender, RoutedEventArgs e)
     {
         Preferences.OverlayLeft = Preferences.OverlayTop = null;
-        Preferences.OverlayWidth = 408;
+        Preferences.OverlayWidth = 454;
+        Preferences.OverlayScale = 1.1;
         overlay?.Place();
         SaveOverlayPosition();
     }
@@ -180,13 +192,14 @@ public partial class MainWindow
         Preferences.OverlayLocked = true;
         Preferences.OverlayExpanded = true;
         Preferences.OverlayStats = false;
-        Preferences.OverlayWidth = 408;
+        Preferences.OverlayWidth = 454;
+        Preferences.OverlayScale = 1;
         Preferences.OverlayOpacity = .35;
         SyncOverlay();
         var view = overlay!;
         await SettleLayout();
         view.UpdateLayout();
-        if (Math.Abs(view.ActualWidth - 408) > 2)
+        if (Math.Abs(view.ActualWidth - 454) > 2)
             throw new InvalidOperationException($"Overlay width was {view.ActualWidth}.");
         if (!view.ClickThrough || !view.Topmost || view.Opacity != 1 || Math.Abs(view.Plate.Opacity - .35) > .001 ||
             !view.OwnRows.IsVisible || view.OwnRows.Items.Count != OwnRatings.Count || view.EnemyRows.Items.Count != Ratings.Count)
@@ -201,6 +214,35 @@ public partial class MainWindow
             throw new InvalidOperationException("Detailed player stats failed.");
         RenderVisual((FrameworkElement)view.Content, Path.Combine(directory, "overlay-stats.png"));
         report["overlay_player_stats_checked"] = true;
+        var savedPalette = Preferences.Palette;
+        var root = (System.Windows.Controls.Grid)view.Content;
+        Preferences.OverlayOpacity = 0;
+        foreach (string name in new[] { "Daylight", "Cyber" })
+        {
+            Preferences.Palette = name;
+            await SettleLayout();
+            bool light = ColorScheme.Resolve(name).Light;
+            var expected = light ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black;
+            if (view.Readout.Effect is not System.Windows.Media.Effects.DropShadowEffect outline ||
+                view.Halo.Effect is not System.Windows.Media.Effects.DropShadowEffect halo ||
+                outline.Color != expected || halo.Color != expected || view.Plate.Opacity != 0)
+                throw new InvalidOperationException("Overlay contrast failed for " + name);
+            root.Background = light ? System.Windows.Media.Brushes.Black : System.Windows.Media.Brushes.White;
+            await SettleLayout();
+            RenderVisual(root, Path.Combine(directory, $"overlay-{name}.png"));
+        }
+        root.Background = null;
+        Preferences.Palette = "Dune";
+        await SettleLayout();
+        RenderVisual(root, Path.Combine(directory, "overlay-Dune.png"));
+        Preferences.OverlayScale = 1.25;
+        await SettleLayout();
+        view.UpdateLayout();
+        if (Math.Abs(view.ActualWidth - 454 * 1.25) > 2)
+            throw new InvalidOperationException($"Overlay scale failed at {view.ActualWidth}.");
+        Preferences.OverlayScale = 1;
+        Preferences.Palette = savedPalette;
+        report["overlay_contrast_checked"] = true;
         OverlayKey(IntPtr.Zero, 0x0312, LockKey, IntPtr.Zero, ref handled);
         Preferences.OverlayWidth = 480;
         Preferences.OverlayOpacity = 0;
@@ -209,6 +251,13 @@ public partial class MainWindow
         await SettleLayout();
         if (Math.Abs(view.ActualWidth - 480) > 2 || view.ClickThrough || view.Plate.Opacity != 0 || view.OwnRows.IsVisible)
             throw new InvalidOperationException("Overlay edit mode failed.");
+        if (!view.Grip.IsVisible || !view.WidthGrip.IsVisible)
+            throw new InvalidOperationException("Resize handles unavailable.");
+        view.ScaleOverlay(view.Grip, new DragDeltaEventArgs(48, 20));
+        await SettleLayout();
+        if (view.ActualWidth <= 480 || Preferences.OverlayScale <= 1)
+            throw new InvalidOperationException("Corner scaling failed.");
+        report["overlay_resize_checked"] = true;
         Preferences.OverlayEnabled = false;
         SyncOverlay();
         if (view.IsVisible || overlay != null) throw new InvalidOperationException("Overlay did not close.");

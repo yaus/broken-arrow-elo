@@ -36,7 +36,9 @@ public class Settings : Notify
     bool overlayStats;
     public bool OverlayStats { get => overlayStats; set => Set(ref overlayStats, value); }
     bool overlayEnabled, overlayExpanded, overlayLocked = true;
-    double overlayOpacity = .8, overlayWidth = 408;
+    double overlayScale = 1.1;
+    public double OverlayScale { get => overlayScale; set => Set(ref overlayScale, Math.Clamp(value, .9, 1.6)); }
+    double overlayOpacity = .8, overlayWidth = 454;
     public bool OverlayEnabled { get => overlayEnabled; set => Set(ref overlayEnabled, value); }
     public bool OverlayLocked { get => overlayLocked; set => Set(ref overlayLocked, value); }
     public bool OverlayExpanded { get => overlayExpanded; set => Set(ref overlayExpanded, value); }

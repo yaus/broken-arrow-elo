@@ -456,6 +456,11 @@
            <TextBlock Text="{DynamicResource Ui.OverlayOpacity}" TextWrapping="Wrap"/>
           </DockPanel>
           <Slider Minimum="0" Maximum="1" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" Value="{Binding Preferences.OverlayOpacity,Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Ui.OverlayOpacity}" Margin="0,5,0,8"/>
+          <DockPanel>
+           <TextBlock DockPanel.Dock="Right" Text="{Binding Preferences.OverlayScale,StringFormat={}{0:P0}}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+           <TextBlock Text="{DynamicResource Ui.OverlayScale}"/>
+          </DockPanel>
+          <Slider Minimum="0.9" Maximum="1.6" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" Value="{Binding Preferences.OverlayScale,Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Ui.OverlayScale}" Margin="0,5,0,8"/>
           <Button Click="ResetOverlay" Content="{DynamicResource Ui.ResetOverlay}" HorizontalAlignment="Left" Style="{StaticResource Quiet}" Padding="9,4"/>
          </StackPanel>
          <StackPanel x:Name="ApiPanel" Margin="0,0,0,16">
@@ -470,6 +475,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.1.18   ·   Overlay readability" FontWeight="SemiBold"/>
+         <TextBlock Text="Larger, heavier text uses a light or dark outline to stay visible over the game. Unlock the overlay and drag the corner to scale it or the right edge to change width." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.17   ·   Detailed overlay stats" FontWeight="SemiBold"/>
          <TextBlock Text="Enable Detailed player stats to see levels, Elo, ranked win rates and deserter rates for both teams." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.16   ·   Match overlay" FontWeight="SemiBold"/>

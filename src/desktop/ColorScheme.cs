@@ -90,6 +90,18 @@ public sealed class ColorScheme
         var positive = Rgb(light ? 0x006540u : 0x70EDB8u);
         var danger = Rgb(light ? 0xAA1837u : 0xFFA6ADu);
 
+        // A tight outline for fine strokes and a wider halo over busy scenery.
+        // Only the overlay foreground uses these effects. Keep its plate independent.
+        foreach (var (key, radius) in new[] { ("OverlayOutline", 2.0), ("OverlayHalo", 4.0) })
+        {
+            var effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = light ? Colors.White : Colors.Black,
+                ShadowDepth = 0, BlurRadius = radius, Opacity = 1
+            };
+            effect.Freeze();
+            resources.Add(key, effect);
+        }
         Add("Base", canvas);
         Add("Sidebar", Mix(canvas, panel, .62));
         Add("Panel", panel);
