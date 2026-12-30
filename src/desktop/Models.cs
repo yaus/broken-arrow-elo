@@ -33,6 +33,8 @@ public static class Wire
 
 public class Settings : Notify
 {
+    bool gameOnly = true;
+    public bool OverlayGameOnly { get => gameOnly; set => Set(ref gameOnly, value); }
     bool overlayStats;
     public bool OverlayStats { get => overlayStats; set => Set(ref overlayStats, value); }
     bool overlayEnabled, overlayExpanded, overlayLocked = true;

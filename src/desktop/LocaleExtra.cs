@@ -193,6 +193,7 @@ public static partial class Locale
         ["Ui.EloOffset"] = ("Ajuste Elo", "Ajustement Elo", "Elo-Anpassung", "Поправка Elo", "Elo補正", "Elo 보정"),
         ["Ui.FactionHelp"] = ("Elige la facción. Deja en blanco si es mixta o desconocida.", "Choisissez la faction. Laissez vide si mixte ou inconnue.", "Fraktion wählen. Bei gemischten oder unbekannten Teams leer lassen.", "Выберите фракцию. Для смешанных или неизвестных команд оставьте пустым.", "陣営を選択してください。混合または不明なら空欄のままにします。", "진영을 선택하세요. 혼합 또는 미상은 비워 두세요."),
         ["Ui.Overlay"] = ("Mostrar superposición", "Afficher la superposition", "Overlay anzeigen", "Показать оверлей", "オーバーレイを表示", "오버레이 표시"),
+        ["Ui.GameOnly"] = ("Solo con Broken Arrow activo", "Seulement si Broken Arrow est actif", "Nur bei aktivem Broken Arrow", "Только когда Broken Arrow активно", "Broken Arrow がアクティブな時のみ", "Broken Arrow 활성 시에만 표시"),
         ["Ui.ClickThrough"] = ("Bloquear y dejar pasar clics", "Verrouiller et laisser passer les clics", "Sperren und Klicks durchlassen", "Пропускать нажатия мыши", "ロックしてクリックを透過", "잠금 및 클릭 통과"),
         ["Ui.OverlayStats"] = ("Estadísticas detalladas", "Statistiques détaillées", "Spielerstatistiken", "Статистика игроков", "プレイヤー詳細統計", "플레이어 상세 통계"),
         ["Ui.OverlayRoster"] = ("Mostrar jugadores", "Afficher les joueurs", "Spielerliste anzeigen", "Показать игроков", "プレイヤー一覧", "플레이어 목록 표시"),

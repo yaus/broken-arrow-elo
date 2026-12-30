@@ -135,14 +135,48 @@ public partial class MainWindow
         return IntPtr.Zero;
     }
 
+    readonly System.Windows.Threading.DispatcherTimer gameWatch = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    void UpdateGameOverlay(object? sender, EventArgs e)
+    {
+        if (closed || !Preferences.OverlayEnabled || !Preferences.OverlayGameOnly) return;
+        var game = GameWindow.Active();
+        if (game == null)
+        {
+            if (overlay?.IsVisible == true) overlay.Hide();
+            return;
+        }
+        if (overlay == null || sender == null) ShowOverlay();
+        if (overlay != null)
+        {
+            bool fits = GameWindow.Fit(overlay, game.Value);
+            if (!fits && overlay.IsVisible) overlay.Hide();
+            else if (fits && !overlay.IsVisible) overlay.Show();
+        }
+    }
+
     void SyncOverlay()
     {
+        gameWatch.Stop();
+        gameWatch.Tick -= UpdateGameOverlay;
         if (!Preferences.OverlayEnabled || closed)
         {
             overlay?.Close();
             overlay = null;
             return;
         }
+        overlay?.ApplyLock();
+        if (Preferences.OverlayGameOnly)
+        {
+            gameWatch.Tick += UpdateGameOverlay;
+            gameWatch.Start();
+            UpdateGameOverlay(null, EventArgs.Empty);
+            return;
+        }
+        ShowOverlay();
+    }
+
+    void ShowOverlay()
+    {
         if (overlay == null)
         {
             var view = new MatchOverlay(this);
@@ -152,9 +186,9 @@ public partial class MainWindow
                 overlay = null;
                 if (!closed && Preferences.OverlayEnabled) Preferences.OverlayEnabled = false;
             };
-            view.Show();
         }
-        overlay?.ApplyLock();
+        if (!overlay.IsVisible) overlay.Show();
+        overlay.ApplyLock();
     }
 
     internal void SaveOverlayPosition()
@@ -173,6 +207,7 @@ public partial class MainWindow
 
     void CloseOverlay()
     {
+        gameWatch.Stop();
         if (keySource != null)
         {
             if (showRegistered) UnregisterHotKey(keySource.Handle, ShowKey);
@@ -184,6 +219,12 @@ public partial class MainWindow
 
     async Task CheckOverlay(string directory, Dictionary<string, object?> report)
     {
+        if (!new Settings().OverlayGameOnly || !GameWindow.IsGame("BrokenArrow") ||
+            GameWindow.IsGame("BrokenArrowElo") || GameWindow.IsGame("EACLauncher") ||
+            GameWindow.Clamp(new(-1920, 30, 1920, 1080), new(200, 100, 500, 250)) != new Int32Rect(-500, 100, 500, 250))
+            throw new InvalidOperationException("Game-only overlay check failed.");
+        report["game_window_checked"] = true;
+        Preferences.OverlayGameOnly = false;
         if (new Settings().OverlayEnabled) throw new InvalidOperationException("Overlay must be opt-in.");
         Preferences.OverlayEnabled = false;
         bool handled = false;

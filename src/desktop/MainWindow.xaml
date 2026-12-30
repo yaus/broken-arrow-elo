@@ -448,6 +448,7 @@
          <StackPanel Margin="0,0,0,18">
           <CheckBox x:Name="OverlaySwitch" Content="{DynamicResource Ui.Overlay}" IsChecked="{Binding Preferences.OverlayEnabled}" FontWeight="SemiBold"/>
           <TextBlock x:Name="OverlayKeys" Text="Ctrl+Shift+O   ·   Ctrl+Shift+L" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,5,0,9" TextWrapping="Wrap"/>
+          <CheckBox Content="{DynamicResource Ui.GameOnly}" IsChecked="{Binding Preferences.OverlayGameOnly}" Margin="0,0,0,8"/>
           <CheckBox Content="{DynamicResource Ui.ClickThrough}" IsChecked="{Binding Preferences.OverlayLocked}" Margin="0,0,0,8"/>
           <CheckBox Content="{DynamicResource Ui.OverlayStats}" IsChecked="{Binding Preferences.OverlayStats}" Margin="0,0,0,8"/>
           <CheckBox Content="{DynamicResource Ui.OverlayRoster}" IsChecked="{Binding Preferences.OverlayExpanded}" Margin="0,0,0,10"/>
@@ -475,6 +476,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.1.19   ·   Game-only overlay" FontWeight="SemiBold"/>
+         <TextBlock Text="The overlay hides when you switch away from Broken Arrow. Turn off the active-game restriction in Settings to show it on the desktop." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.18   ·   Overlay readability" FontWeight="SemiBold"/>
          <TextBlock Text="Larger, heavier text uses a light or dark outline to stay visible over the game. Unlock the overlay and drag the corner to scale it or the right edge to change width." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.17   ·   Detailed overlay stats" FontWeight="SemiBold"/>

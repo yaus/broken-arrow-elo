@@ -263,7 +263,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     async void PreferencesChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (selfTestReport == null) SaveSettings();
-        if (selfTestReport == null && e.PropertyName is (nameof(Settings.OverlayEnabled) or nameof(Settings.OverlayLocked)))
+        if (selfTestReport == null && e.PropertyName is (nameof(Settings.OverlayEnabled) or nameof(Settings.OverlayLocked) or nameof(Settings.OverlayGameOnly)))
             SyncOverlay();
         if (e.PropertyName == nameof(Settings.OverlayStats) && Preferences.OverlayStats)
             Preferences.OverlayExpanded = true;
@@ -1548,7 +1548,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.1.18") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.1.19") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());
