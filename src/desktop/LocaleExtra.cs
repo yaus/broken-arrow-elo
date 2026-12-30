@@ -194,6 +194,7 @@ public static partial class Locale
         ["Ui.FactionHelp"] = ("Elige la facción. Deja en blanco si es mixta o desconocida.", "Choisissez la faction. Laissez vide si mixte ou inconnue.", "Fraktion wählen. Bei gemischten oder unbekannten Teams leer lassen.", "Выберите фракцию. Для смешанных или неизвестных команд оставьте пустым.", "陣営を選択してください。混合または不明なら空欄のままにします。", "진영을 선택하세요. 혼합 또는 미상은 비워 두세요."),
         ["Ui.Overlay"] = ("Mostrar superposición", "Afficher la superposition", "Overlay anzeigen", "Показать оверлей", "オーバーレイを表示", "오버레이 표시"),
         ["Ui.ClickThrough"] = ("Bloquear y dejar pasar clics", "Verrouiller et laisser passer les clics", "Sperren und Klicks durchlassen", "Пропускать нажатия мыши", "ロックしてクリックを透過", "잠금 및 클릭 통과"),
+        ["Ui.OverlayStats"] = ("Estadísticas detalladas", "Statistiques détaillées", "Spielerstatistiken", "Статистика игроков", "プレイヤー詳細統計", "플레이어 상세 통계"),
         ["Ui.OverlayRoster"] = ("Mostrar jugadores", "Afficher les joueurs", "Spielerliste anzeigen", "Показать игроков", "プレイヤー一覧", "플레이어 목록 표시"),
         ["Ui.OverlayOpacity"] = ("Opacidad del fondo", "Opacité du fond", "Deckkraft des Hintergrunds", "Непрозрачность фона", "背景の不透明度", "배경 불투명도"),
         ["Ui.ResetOverlay"] = ("Restablecer posición y tamaño", "Rétablir la taille et la position", "Position und Größe zurücksetzen", "Сбросить положение и размер", "位置とサイズをリセット", "위치와 크기 초기화"),

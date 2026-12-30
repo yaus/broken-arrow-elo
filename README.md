@@ -69,6 +69,8 @@ Turn on **Settings → Show match overlay** or press **Ctrl+Shift+O** to show or
 
 Use **Ctrl+Shift+L** to unlock the panel. Drag the header to move it, drag the lower right grip to resize it, and use ⇕ to expand the player list. Lock again to pass clicks through to the game. Settings also has a position reset. Use borderless or windowed mode if exclusive fullscreen hides the panel.
 
+Select **Detailed player stats** in Settings or use ▥ on the unlocked overlay for level, Elo, ranked win rate and deserter rate. Red marks leave rates above 5%. OCR marks a screenshot level when a profile level is unavailable.
+
 WR pools ranked wins and games across identified players with available history. The estimate and colored bar use the dashboard’s Elo prediction. Missing data appears as a dash.
 
 ## Custom colors

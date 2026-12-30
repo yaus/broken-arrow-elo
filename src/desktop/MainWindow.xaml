@@ -449,6 +449,7 @@
           <CheckBox x:Name="OverlaySwitch" Content="{DynamicResource Ui.Overlay}" IsChecked="{Binding Preferences.OverlayEnabled}" FontWeight="SemiBold"/>
           <TextBlock x:Name="OverlayKeys" Text="Ctrl+Shift+O   ·   Ctrl+Shift+L" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,5,0,9" TextWrapping="Wrap"/>
           <CheckBox Content="{DynamicResource Ui.ClickThrough}" IsChecked="{Binding Preferences.OverlayLocked}" Margin="0,0,0,8"/>
+          <CheckBox Content="{DynamicResource Ui.OverlayStats}" IsChecked="{Binding Preferences.OverlayStats}" Margin="0,0,0,8"/>
           <CheckBox Content="{DynamicResource Ui.OverlayRoster}" IsChecked="{Binding Preferences.OverlayExpanded}" Margin="0,0,0,10"/>
           <DockPanel>
            <TextBlock DockPanel.Dock="Right" Text="{Binding Preferences.OverlayOpacity,StringFormat={}{0:P0}}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
@@ -469,6 +470,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.1.17   ·   Detailed overlay stats" FontWeight="SemiBold"/>
+         <TextBlock Text="Enable Detailed player stats to see levels, Elo, ranked win rates and deserter rates for both teams." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.16   ·   Match overlay" FontWeight="SemiBold"/>
          <TextBlock Text="Show or hide with Ctrl+Shift+O. Ctrl+Shift+L switches between click-through and editing. Adjust background opacity in Settings." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.15   ·   Optional community APIs and YAML themes" FontWeight="SemiBold"/>

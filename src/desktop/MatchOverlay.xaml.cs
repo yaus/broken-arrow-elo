@@ -68,6 +68,12 @@ public partial class MatchOverlay : Window
     }
 
     void HideOverlay(object sender, RoutedEventArgs e) => settings.OverlayEnabled = false;
+    void ToggleStats(object sender, RoutedEventArgs e)
+    {
+        settings.OverlayStats = !settings.OverlayExpanded || !settings.OverlayStats;
+        settings.OverlayExpanded = true;
+    }
+
     void Expand(object sender, RoutedEventArgs e) => settings.OverlayExpanded = !settings.OverlayExpanded;
 }
 
@@ -173,6 +179,7 @@ public partial class MainWindow
         if (!handled || !Preferences.OverlayEnabled) throw new InvalidOperationException("Overlay shortcut failed.");
         Preferences.OverlayLocked = true;
         Preferences.OverlayExpanded = true;
+        Preferences.OverlayStats = false;
         Preferences.OverlayWidth = 408;
         Preferences.OverlayOpacity = .35;
         SyncOverlay();
@@ -185,6 +192,15 @@ public partial class MainWindow
             !view.OwnRows.IsVisible || view.OwnRows.Items.Count != OwnRatings.Count || view.EnemyRows.Items.Count != Ratings.Count)
             throw new InvalidOperationException("Overlay layout or opacity failed.");
         RenderVisual(view.Content as FrameworkElement ?? throw new InvalidOperationException(), Path.Combine(directory, "overlay.png"));
+        double compactHeight = view.ActualHeight;
+        Preferences.OverlayStats = true;
+        await SettleLayout();
+        view.UpdateLayout();
+        if (view.ActualHeight <= compactHeight || view.OwnRows.ItemTemplate != view.Resources["DetailedPlayer"] ||
+            view.EnemyRows.ItemTemplate != view.Resources["DetailedPlayer"])
+            throw new InvalidOperationException("Detailed player stats failed.");
+        RenderVisual((FrameworkElement)view.Content, Path.Combine(directory, "overlay-stats.png"));
+        report["overlay_player_stats_checked"] = true;
         OverlayKey(IntPtr.Zero, 0x0312, LockKey, IntPtr.Zero, ref handled);
         Preferences.OverlayWidth = 480;
         Preferences.OverlayOpacity = 0;

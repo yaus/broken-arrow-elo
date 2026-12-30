@@ -33,6 +33,8 @@ public static class Wire
 
 public class Settings : Notify
 {
+    bool overlayStats;
+    public bool OverlayStats { get => overlayStats; set => Set(ref overlayStats, value); }
     bool overlayEnabled, overlayExpanded, overlayLocked = true;
     double overlayOpacity = .8, overlayWidth = 408;
     public bool OverlayEnabled { get => overlayEnabled; set => Set(ref overlayEnabled, value); }
@@ -199,6 +201,8 @@ public class Rating : Notify
     };
     public string EloLabel => Elo?.ToString("N0", CultureInfo.CurrentCulture) ?? "—";
     public string LevelLabel => TrackerLevel?.ToString() ?? "—";
+    public string OverlayLevel => TrackerLevel.HasValue ? $"{Locale.T("LVL")} {LevelLabel}" :
+        ScreenshotLevel.HasValue ? $"OCR {ScreenshotLevel}" : $"{Locale.T("LVL")} —";
     public string DetectedLevelLabel => ScreenshotLevel?.ToString() ?? "—";
     public string LevelDetails => $"Screenshot level: {ScreenshotLevel?.ToString() ?? "—"}\nTracker level: {TrackerLevel?.ToString() ?? "—"}\nDouble-click to correct the screenshot level.";
     public bool AiSuggested { get; set; }

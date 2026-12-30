@@ -16,12 +16,44 @@
     <TextBlock Grid.Column="2" Text="{Binding EloLabel}" FontWeight="SemiBold" TextAlignment="Right"/>
    </Grid>
   </DataTemplate>
+  <DataTemplate x:Key="DetailedPlayer">
+   <StackPanel Margin="0,5">
+    <DockPanel>
+     <TextBlock DockPanel.Dock="Right" Text="{Binding EloLabel}" FontWeight="Bold" Margin="5,0,0,0" ToolTip="{Binding StatusHint}"/>
+     <TextBlock Text="{Binding Player}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Player}" FontWeight="SemiBold">
+      <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+       <DataTrigger Binding="{Binding HighDeserterRate}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger>
+      </Style.Triggers></Style></TextBlock.Style>
+     </TextBlock>
+    </DockPanel>
+    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,2,0,0">
+     <StackPanel Orientation="Horizontal" TextElement.FontSize="11">
+      <TextBlock Text="{Binding OverlayLevel}" ToolTip="{Binding LevelDetails}"/>
+      <TextBlock Text="{Binding RankedWinLabel}" ToolTip="{Binding RankedSummary}" Margin="9,0"/>
+      <TextBlock Text="{Binding DeserterLabel}" ToolTip="{Binding DeserterDetails}">
+       <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+        <DataTrigger Binding="{Binding HighDeserterRate}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger>
+       </Style.Triggers></Style></TextBlock.Style>
+      </TextBlock>
+     </StackPanel>
+    </Viewbox>
+   </StackPanel>
+  </DataTemplate>
+  <Style x:Key="RosterStyle" TargetType="ItemsControl">
+   <Setter Property="ItemTemplate" Value="{StaticResource PlayerLine}"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding Preferences.OverlayStats}" Value="True">
+     <Setter Property="ItemTemplate" Value="{StaticResource DetailedPlayer}"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
  </Window.Resources>
  <Grid Width="{Binding Preferences.OverlayWidth}">
   <Border x:Name="Plate" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource ControlStroke}" BorderThickness="1" CornerRadius="12" Opacity="{Binding Preferences.OverlayOpacity}"/>
   <StackPanel Margin="15,10,15,13">
    <DockPanel x:Name="Handle" Background="#01000000" MouseLeftButtonDown="MoveOverlay" Margin="0,0,0,8">
     <Button DockPanel.Dock="Right" Content="×" Width="24" Height="23" Padding="0" Style="{StaticResource Quiet}" Click="HideOverlay" ToolTip="Ctrl+Shift+O"/>
+    <Button DockPanel.Dock="Right" Content="▥" Width="24" Height="23" Padding="0" Style="{StaticResource Quiet}" Click="ToggleStats" ToolTip="{DynamicResource Ui.OverlayStats}"/>
     <Button DockPanel.Dock="Right" Content="⇕" Width="24" Height="23" Padding="0" Style="{StaticResource Quiet}" Click="Expand" ToolTip="{DynamicResource Ui.OverlayRoster}"/>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
      <Image Source="{DynamicResource AppLogo}" Width="18" Height="18"/>
@@ -36,7 +68,7 @@
      <TextBlock Text="{Binding OwnRankedRate}" Margin="0,0,0,3"/>
      <TextBlock Text="{Binding OwnWinEstimate,StringFormat={}{0}  ·  WIN EST.}" Foreground="{Binding OwnTeamBrush}" FontWeight="SemiBold"/>
      <TextBlock Text="{Binding OwnDeserterLabel}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-     <ItemsControl x:Name="OwnRows" ItemsSource="{Binding OwnRatings}" ItemTemplate="{StaticResource PlayerLine}" Margin="0,7,0,0" Visibility="{Binding Preferences.OverlayExpanded,Converter={StaticResource BoolVisibility}}"/>
+     <ItemsControl x:Name="OwnRows" ItemsSource="{Binding OwnRatings}" Style="{StaticResource RosterStyle}" Margin="0,7,0,0" Visibility="{Binding Preferences.OverlayExpanded,Converter={StaticResource BoolVisibility}}"/>
     </StackPanel>
     <StackPanel Margin="8,0,0,0">
      <TextBlock Text="{Binding EnemyTeamTitle}" Foreground="{Binding EnemyTeamBrush}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
@@ -44,7 +76,7 @@
      <TextBlock Text="{Binding EnemyRankedRate}" Margin="0,0,0,3"/>
      <TextBlock Text="{Binding EnemyWinEstimate,StringFormat={}{0}  ·  WIN EST.}" Foreground="{Binding EnemyTeamBrush}" FontWeight="SemiBold"/>
      <TextBlock Text="{Binding DeserterLabel}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-     <ItemsControl x:Name="EnemyRows" ItemsSource="{Binding Ratings}" ItemTemplate="{StaticResource PlayerLine}" Margin="0,7,0,0" Visibility="{Binding Preferences.OverlayExpanded,Converter={StaticResource BoolVisibility}}"/>
+     <ItemsControl x:Name="EnemyRows" ItemsSource="{Binding Ratings}" Style="{StaticResource RosterStyle}" Margin="0,7,0,0" Visibility="{Binding Preferences.OverlayExpanded,Converter={StaticResource BoolVisibility}}"/>
     </StackPanel>
    </UniformGrid>
    <Grid Height="3" Margin="0,10,0,0">

@@ -235,6 +235,7 @@ public static partial class Locale
         ("Ui.FactionHelp", "Select the faction for this match. Leave unknown or mixed teams blank.", "選擇本場陣營。未知或混合隊伍請留空。", "选择本场阵营。未知或混合队伍请留空。"),
         ("Ui.Overlay", "Show match overlay", "顯示對戰浮窗", "显示对战浮窗"),
         ("Ui.ClickThrough", "Lock and pass clicks through", "鎖定並讓滑鼠點擊穿透", "锁定并让鼠标点击穿透"),
+        ("Ui.OverlayStats", "Detailed player stats", "詳細玩家統計", "详细玩家统计"),
         ("Ui.OverlayRoster", "Show player rows", "顯示玩家列表", "显示玩家列表"),
         ("Ui.OverlayOpacity", "Background opacity", "背景不透明度", "背景不透明度"),
         ("Ui.ResetOverlay", "Reset position and size", "重設位置與大小", "重置位置和大小"),
