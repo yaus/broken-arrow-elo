@@ -132,8 +132,8 @@
        </UniformGrid>
        <DockPanel Grid.Row="2" Margin="0,12,0,2">
         <Button DockPanel.Dock="Right" Click="RefreshClick" Content="{DynamicResource Ui.Refresh}" Tag="&#xE72C;" Style="{StaticResource ToolAction}" IsEnabled="{Binding Idle}"/>
-        <Button Content="{DynamicResource Ui.MapStats}" Click="MapStatsClick" Tag="&#xE8A7;" Style="{StaticResource ToolAction}"/>
-        <Button Content="Born2Battle" Click="Born2BattleClick" Tag="&#xE8A7;" Style="{StaticResource ToolAction}" Margin="5,0,0,0" HorizontalAlignment="Left"/>
+        <Button Content="{DynamicResource Ui.MapStats}" IsEnabled="{Binding Preferences.ThirdPartyApis}" Click="MapStatsClick" Tag="&#xE8A7;" Style="{StaticResource ToolAction}"/>
+        <Button Content="Born2Battle" IsEnabled="{Binding Preferences.ThirdPartyApis}" Click="Born2BattleClick" Tag="&#xE8A7;" Style="{StaticResource ToolAction}" Margin="5,0,0,0" HorizontalAlignment="Left"/>
        </DockPanel>
       </Grid>
       <Grid x:Name="MatchPage">
@@ -226,7 +226,7 @@
       </Grid>
       <DockPanel Grid.Row="1" Margin="0,0,0,8">
        <Button DockPanel.Dock="Right" Click="RefreshClick" Content="{DynamicResource Ui.Refresh}" Tag="&#xE72C;" Style="{StaticResource ToolAction}" IsEnabled="{Binding Idle}"/>
-       <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.MapStats}" Click="MapStatsClick" Tag="&#xE8A7;" Style="{StaticResource ToolAction}" Margin="0,0,8,0"/>
+       <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.MapStats}" IsEnabled="{Binding Preferences.ThirdPartyApis}" Click="MapStatsClick" Tag="&#xE8A7;" Style="{StaticResource ToolAction}" Margin="0,0,8,0"/>
        <StackPanel Orientation="Horizontal">
         <Button Content="{DynamicResource Ui.GameLog}" Click="UseGameLogClick" Tag="&#xE8A5;" Style="{StaticResource ToolAction}" IsEnabled="{Binding Idle}"/>
         <Button Content="{DynamicResource Ui.MatchImage}" Click="OpenImageClick" Tag="&#xE91B;" Style="{StaticResource ToolAction}" Margin="6,0" IsEnabled="{Binding Idle}"/>
@@ -334,8 +334,8 @@
       </Grid>
       <DockPanel Grid.Row="3" Margin="0,9,0,0">
        <Button Content="{DynamicResource Ui.ViewAnalysis}" Style="{StaticResource ToolAction}" Tag="&#xE721;" Margin="0,0,8,0" Click="ViewSourceClick" HorizontalAlignment="Left"/>
-       <Button Content="{DynamicResource Ui.PlayerProfile}" Style="{StaticResource ToolAction}" Tag="&#xE8A7;" Click="ProfileClick" HorizontalAlignment="Left"/>
-       <Button Content="Born2Battle" Style="{StaticResource ToolAction}" Tag="&#xE8A7;" Margin="8,0,0,0" Click="Born2BattleClick" ToolTip="{DynamicResource Ui.LookUpTheSelectedPlayerOn}" HorizontalAlignment="Left"/>
+       <Button Content="{DynamicResource Ui.PlayerProfile}" Style="{StaticResource ToolAction}" Tag="&#xE8A7;" IsEnabled="{Binding Preferences.ThirdPartyApis}" Click="ProfileClick" HorizontalAlignment="Left"/>
+       <Button Content="Born2Battle" Style="{StaticResource ToolAction}" Tag="&#xE8A7;" Margin="8,0,0,0" IsEnabled="{Binding Preferences.ThirdPartyApis}" Click="Born2BattleClick" ToolTip="{DynamicResource Ui.LookUpTheSelectedPlayerOn}" HorizontalAlignment="Left"/>
        <Button Content="{DynamicResource Ui.History0}" ToolTip="{DynamicResource Ui.History1}" Tag="&#xE902;"
                Style="{StaticResource ToolAction}" Margin="8,0,0,0" Click="TogetherClick" IsEnabled="{Binding CanCheckTogether}"/>
        <CheckBox x:Name="DetailsToggle" Content="{DynamicResource Ui.ShowDetails}" IsChecked="{Binding ShowDetails}" HorizontalAlignment="Right"/>
@@ -419,6 +419,10 @@
           </StackPanel>
           <TextBlock Text="{DynamicResource Ui.ColorScheme}" Style="{StaticResource Section}" Margin="0,0,0,12"/>
          </DockPanel>
+         <DockPanel Margin="0,0,0,10">
+          <Button Content="Open YAML folder" Style="{StaticResource Quiet}" Click="OpenYamlFolder" Padding="10,5" Margin="0,0,12,0"/>
+          <TextBlock x:Name="YamlStatus" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+         </DockPanel>
          <ListBox x:Name="PalettePicker" ItemsSource="{x:Static local:ColorScheme.All}" SelectedValuePath="Name"
                   SelectedValue="{Binding Preferences.Palette,Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Ui.ColorScheme}"
                   Style="{StaticResource SchemeGrid}" ItemContainerStyle="{StaticResource SchemeTile}" Margin="-4">
@@ -434,11 +438,17 @@
          <CheckBox Content="{DynamicResource Ui.WatchNewSteamScreenshots}" IsChecked="{Binding Preferences.WatchNew}" Margin="0,0,0,12"/>
          <CheckBox Content="{DynamicResource Ui.PreviewNewClipboardImages}" IsChecked="{Binding Preferences.WatchClipboard}" Margin="0,0,0,12"/>
          <CheckBox Content="{DynamicResource Ui.AutoDeck}" IsChecked="{Binding Preferences.AutoDeck}" Margin="0,0,0,12"/>
+         <StackPanel IsEnabled="{Binding Preferences.ThirdPartyApis}">
          <CheckBox x:Name="AutoTogetherToggle" Content="{DynamicResource Ui.AutoTogether}" ToolTip="{DynamicResource Ui.History1}"
                    IsChecked="{Binding Preferences.AutoTogether,Mode=TwoWay}" IsEnabled="{Binding Idle}" Margin="0,0,0,12"/>
+         </StackPanel>
          <CheckBox Content="{DynamicResource Ui.LookUpNewPlayersAutomatically}" IsChecked="{Binding Preferences.AutoAfterOcr}"/>
         </StackPanel></Border>
         <Border Grid.Column="2" Style="{StaticResource Card}"><StackPanel>
+         <StackPanel x:Name="ApiPanel" Margin="0,0,0,16">
+          <CheckBox Content="{DynamicResource Ui.CommunityApis}" IsChecked="{Binding Preferences.ThirdPartyApis,Mode=TwoWay}" IsEnabled="{Binding Idle}" Margin="0,0,0,6"/>
+          <TextBlock Text="{DynamicResource Ui.ApiLimits}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
+         </StackPanel>
          <TextBlock Text="{DynamicResource Ui.TextRecognition}" Style="{StaticResource Section}"/>
          <TextBlock Text="{DynamicResource Ui.ChooseALanguageForPlayerNames}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,14"/>
          <ComboBox x:Name="OcrLanguagePicker" ItemsSource="{Binding Languages}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding Preferences.OcrLanguage}" AutomationProperties.Name="Text recognition language" IsEnabled="{Binding Idle}"/>
@@ -447,6 +457,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.1.15   ·   Optional community APIs and YAML themes" FontWeight="SemiBold"/>
+         <TextBlock Text="Third-party APIs are off by default. Enable them in Settings for live profiles, map statistics and queue estimates. Open the YAML folder in Settings, edit a copy of the sample and restart to load your theme." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.14   ·   Eight new color schemes" FontWeight="SemiBold"/>
          <TextBlock Text="Press Ctrl+T to explore 20 schemes with matching icons, including Crimson, Canopy, Nebula, Alloy, Sakura, Dune, Meadow and Glacier." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.13   ·   Broken Arrow Match Intel" FontWeight="SemiBold"/>
@@ -513,6 +525,11 @@
      <ProgressBar Grid.ColumnSpan="2" Height="2" VerticalAlignment="Top" IsIndeterminate="{Binding SearchingActive}" Foreground="{DynamicResource Accent}" Background="{DynamicResource Edge}" BorderThickness="0"/>
      <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" Margin="0,0,12,0" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+      <Button Content="{DynamicResource Ui.LimitedStats}" Click="ApiSettingsClick" ToolTip="{DynamicResource Ui.ApiLimits}" Foreground="{DynamicResource Bravo}" Padding="7,2" Height="26" FontSize="11">
+       <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Quiet}">
+        <Style.Triggers><DataTrigger Binding="{Binding Preferences.ThirdPartyApis}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+       </Style></Button.Style>
+      </Button>
       <Button Content="{DynamicResource Ui.Stop}" Click="StopSearchClick" IsEnabled="{Binding CanStop}" Width="56" Height="26" Margin="8,0,0,0" Padding="6,2" FontSize="11" ToolTip="{DynamicResource Ui.CancelThisSearchAndKeepCompleted}"/>
      </StackPanel>
     </Grid>

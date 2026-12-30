@@ -28,7 +28,7 @@ class Engine:
     def __init__(self, output: Path):
         self.output = output
         self.contexts = OrderedDict()
-        self.report_http = core.HttpClient()
+        self.report_http = core.HttpClient(game_only=True)
         self.watcher = LogRosterWatcher()
         self.roster_key = None
         self.roster_token = None
@@ -70,7 +70,32 @@ class Engine:
             'local_team': data['own_team'], 'player_ids': [p['id'] for p in players]})
         return {'results': [asdict(row) for row in rows], 'json_path': str(paths[0]), 'csv_path': str(paths[1])}
 
+    def game_players(self, names, players, log, progress, levels=None, aliases=None, exact_players=None,
+                     *, on_results, **kwargs):
+        # Only log-confirmed IDs can use a previously verified Steam identity.
+        lookup = core.Lookup(self.report_http)
+        lookup.identities = identities
+        rows = []
+        for i, name in enumerate(names):
+            search_control.checkpoint()
+            player = exact_players[i] if exact_players else None
+            pid = str(player['id']) if player else ''
+            sid = identities.get(pid) if pid else ''
+            row = core.Result(name, matched_name=name if pid else '', player_id=pid, steam_id=sid or '',
+                status='limited', match_type='local roster ID' if pid else '',
+                screenshot_level=levels[i] if levels else None,
+                note='Third-party APIs off. Live Elo and name search are unavailable.')
+            if sid:
+                lookup.personal_stats(row)
+                if row.ranked_total is not None or row.ranked_games is not None:
+                    row.provider = 'Broken Arrow ranked statistics'
+            rows.append(row)
+            on_results(rows, len(rows), len(names))
+        return rows
+
     def handle(self, request, progress=lambda _text: None):
+        allowed = request.get('third_party') is True
+        query = query_players if allowed else self.game_players
         op = request.get('op')
         if op == 'hello':
             return {'version': '2.0', 'languages': language_choices(core.tesseract_binary())}
@@ -130,6 +155,8 @@ class Engine:
                 return self.context(read_lobby(path, self.output, request.get('language','auto')))
             return self.context(resolve_image(path, self.output, request.get('language', 'auto')))
         if op == 'teammates':
+            if not allowed:
+                raise core.ToolError('Played-together history requires third-party APIs.')
             import teammates
             return teammates.check(self.contexts.get(request['token'], {}))
         if op == 'own_lookup':
@@ -139,7 +166,7 @@ class Engine:
             players = data.get('own_players', [])
             if len(players) != 5 or len({str(p['id']) for p in players}) != 5:
                 raise core.ToolError('Use the game log to identify all five players on your team.')
-            rows = query_players([p['name'] for p in players], {}, data['log'], progress,
+            rows = query([p['name'] for p in players], {}, data['log'], progress,
                 map_name=data.get('map_name', ''), history_before=event_timestamp(data.get('timestamp', '')),
                 exclude_fight=data.get('fight_id', ''),
                 exact_players=players,
@@ -181,7 +208,7 @@ class Engine:
                 for pid, player in zip(ids, ordered):
                     search_control.checkpoint()
                     sid = identities.get(pid)
-                    saved = identities.recent(pid, sid) if sid else None
+                    saved = identities.recent(pid, sid) if allowed and sid else None
                     if saved:
                         preview[pid] = core.Result(player['name'], matched_name=player['name'],
                             player_id=pid, steam_id=sid, match_type='local roster ID',
@@ -209,7 +236,7 @@ class Engine:
                         preview.update(report)
                         counts = dict(enemy=-1, own=-1)
                         publish([], 0, 10)
-                rows = query_players([p['name'] for p in ordered], {}, data['log'], progress,
+                rows = query([p['name'] for p in ordered], {}, data['log'], progress,
                     levels=[v for level in parsed for v in (level, None)], exact_players=ordered, on_results=publish)
                 search_control.checkpoint()
                 if [r.player_id for r in rows] != ids:
@@ -218,7 +245,7 @@ class Engine:
                 paths = save_source_results(rows[::2], data, self.output)
                 return dict(results=[asdict(r) for r in rows[::2]], own=self.save_own(rows[1::2], data, own),
                             json_path=str(paths[0]), csv_path=str(paths[1]))
-            rows = query_players([names[i] for i in indices], data['players'], data['log'], progress,
+            rows = query([names[i] for i in indices], data['players'], data['log'], progress,
                 [parsed[i] for i in indices], [aliases[i] if names[i] == data['names'][i] else [] for i in indices], exact, lobby=lobby,
                 map_name=data.get('map_name', ''), history_before=event_timestamp(data.get('timestamp', '')),
                 exclude_fight=data.get('fight_id', ''),

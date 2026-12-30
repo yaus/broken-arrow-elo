@@ -54,6 +54,13 @@ public partial class MainWindow
 
     async Task CheckAppearance(string directory, Dictionary<string, object?> report, Action checkFiveRows, BitmapSource sample)
     {
+        var defaults = JsonSerializer.Deserialize<Settings>("{}", Wire.Options)!;
+        if (defaults.ThirdPartyApis || new EngineClient().ThirdPartyApis)
+            throw new InvalidOperationException("Community APIs must be opt-in.");
+        defaults.ThirdPartyApis = true;
+        if (!JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(defaults, Wire.Options), Wire.Options)!.ThirdPartyApis)
+            throw new InvalidOperationException("API preference was lost.");
+        report["third_party_default_off"] = true;
         var ocr = Preferences.OcrLanguage;
         foreach (var (code, caption, label) in new[] { ("zh-Hant", "設定", "目前 Elo"), ("zh-Hans", "设置", "当前 Elo"),
             ("es", "Ajustes", "Elo actual"),

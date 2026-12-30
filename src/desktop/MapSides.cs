@@ -46,7 +46,7 @@ public partial class MainWindow
 
     async Task LoadMapRates()
     {
-        if (closed || selfTestReport != null || mapRequest != null || Stopping ||
+        if (!Preferences.ThirdPartyApis || closed || selfTestReport != null || mapRequest != null || Stopping ||
             string.IsNullOrWhiteSpace(current?.MapName) || DateTimeOffset.UtcNow < nextMapFetch) return;
         using var request = new CancellationTokenSource();
         mapRequest = request;

@@ -12,7 +12,8 @@ internal sealed class CompanionIcon
     internal static readonly int[] Sizes = [16, 20, 24, 28, 32, 36, 40, 44, 48, 64, 72, 80, 96, 128, 256];
     readonly ColorScheme scheme;
     public DrawingImage Mark { get; }
-    public string PathOnDisk => Path.Combine(AppContext.BaseDirectory, "assets", AssetFolder, scheme.Name + ".ico");
+    internal string? CustomPath { get; set; }
+    public string PathOnDisk => CustomPath ?? Path.Combine(AppContext.BaseDirectory, "assets", AssetFolder, scheme.Name + ".ico");
     BitmapFrame? native;
 
     public CompanionIcon(ColorScheme scheme)

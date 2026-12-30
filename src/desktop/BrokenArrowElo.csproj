@@ -9,11 +9,13 @@
     <RootNamespace>BrokenArrowElo</RootNamespace>
     <Product>Broken Arrow Match Intel</Product>
     <AssemblyTitle>Broken Arrow Match Intel</AssemblyTitle>
-    <Version>3.1.14</Version>
+    <Version>3.1.15</Version>
     <ApplicationIcon>../../assets/companion-v4/Universal.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="../../assets/companion-v4/*.ico;../../assets/companion-v4/*.png" Link="assets/companion-v4/%(Filename)%(Extension)"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/companion-v4/*.ico;../../assets/companion-v4/*.png" Link="assets/companion-v4/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

@@ -26,6 +26,37 @@ class BridgeTests(unittest.TestCase):
         self.data = roster.data()
         self.context = self.engine.context(self.data)
 
+    def test_default_does_not_query_community_or_cached_profiles(self):
+        with patch('engine_bridge.query_players') as community, patch('engine_bridge.identities') as ids,              patch('engine_bridge.match_report.fetch_report', return_value={}):
+            ids.get.return_value = None
+            result = self.engine.handle(dict(op='lookup', both=True, token=self.context['token']))
+            self.assertEqual(len(result['own']['results']), 5)
+            self.assertTrue(all(r['status'] == 'limited' for r in result['results']))
+            self.engine.handle(dict(op='own_lookup', third_party='true', token=self.context['token']))
+            with self.assertRaises(core.ToolError):
+                self.engine.handle(dict(op='teammates', token=self.context['token']))
+            community.assert_not_called()
+            ids.recent.assert_not_called()
+
+    def test_restricted_client_only_accepts_game_https(self):
+        with patch.object(self.engine.report_http.opener, 'open') as network:
+            for url in ['https://barmory.net', 'https://api.brokenarrowgame.tech.example.com',
+                        'http://api.brokenarrowgame.tech', 'https://battlegroup.website']:
+                with self.assertRaises(core.ToolError):
+                    self.engine.report_http.get(url)
+            network.assert_not_called()
+
+    def test_game_only_preserves_verified_stats(self):
+        with patch('engine_bridge.identities') as ids, patch.object(self.engine.report_http, 'get') as network:
+            ids.get.return_value = '76561198000000001'
+            name = self.data['names'][0]
+            network.return_value = dict(name=name, statisticByLobbyType=dict(Rating=dict(
+                fightsCount=12, winsCount=7, losesCount=4, leavesCount=1)))
+            result = self.engine.handle(dict(op='lookup', token=self.context['token'],
+                enabled=[True, False, False, False, False]))
+            network.assert_called_once_with('https://api.brokenarrowgame.tech/statistic/personal/76561198000000001')
+            self.assertEqual(result['results'][0]['ranked_leaves'], 1)
+
     def test_combined_exact_lookup_isolates_teams_and_exports(self):
         events = []
         def fake(names, *args, exact_players, on_results, **kwargs):
@@ -33,7 +64,7 @@ class BridgeTests(unittest.TestCase):
             on_results(rows[:2], 2, 10)
             return rows
         with patch('engine_bridge.query_players', side_effect=fake):
-            result = self.engine.handle(dict(op='lookup', both=True, token=self.context['token']), events.append)
+            result = self.engine.handle(dict(op='lookup', third_party=True, both=True, token=self.context['token']), events.append)
         self.assertEqual([e['team'] for e in events], ['enemy', 'own'])
         for source, key in [(result, 'row_players'), (result['own'], 'own_players')]:
             self.assertEqual([r['player_id'] for r in source['results']], [str(p['id']) for p in self.data[key]])
@@ -42,7 +73,7 @@ class BridgeTests(unittest.TestCase):
     def test_combined_lookup_rejects_overlapping_ids(self):
         self.data['own_players'][0]['id'] = self.data['row_players'][0]['id']
         with self.assertRaises(core.ToolError):
-            self.engine.handle(dict(op='lookup', both=True, token=self.context['token']))
+            self.engine.handle(dict(op='lookup', third_party=True, both=True, token=self.context['token']))
 
     def test_preview_is_saved_and_replaced_in_roster_order(self):
         events = []
@@ -53,7 +84,7 @@ class BridgeTests(unittest.TestCase):
         with patch('engine_bridge.identities') as cache, patch('engine_bridge.query_players', side_effect=fake):
             cache.get.return_value = '76500000000000009'
             cache.recent.return_value = dict(elo=1950, provider='BattleGroup', retrieved_at=core.utc_now())
-            result = self.engine.handle(dict(op='lookup', both=True, token=self.context['token']), events.append)
+            result = self.engine.handle(dict(op='lookup', third_party=True, both=True, token=self.context['token']), events.append)
         self.assertEqual([e['completed'] for e in events], [0, 0, 1])
         self.assertEqual([r['elo'] for r in events[-1]['results']], [2100,1950,1950,1950,1950])
         self.assertTrue(all(r['status']=='saved_elo' for r in events[0]['results']))
@@ -69,7 +100,7 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(all(p['team'] == self.data['own_team'] for p in players))
         rows = [core.Result(p['name'], player_id=str(p['id']), elo=2000, status='current_elo') for p in players]
         with patch('engine_bridge.query_players', return_value=rows) as query:
-            result = self.engine.handle({'op': 'own_lookup', 'token': self.context['token']})
+            result = self.engine.handle({'op': 'own_lookup', 'third_party': True, 'token': self.context['token']})
         self.assertEqual(query.call_args.kwargs['exact_players'], players)
         self.assertEqual(Path(result['json_path']).parent.name, 'own-team')
         saved = json.loads(Path(result['json_path']).read_text(encoding='utf-8'))
@@ -79,7 +110,7 @@ class BridgeTests(unittest.TestCase):
         self.data['own_players'] = []
         with patch('engine_bridge.query_players') as query:
             with self.assertRaisesRegex(core.ToolError, 'five players'):
-                self.engine.handle({'op': 'own_lookup', 'token': self.context['token']})
+                self.engine.handle({'op': 'own_lookup', 'third_party': True, 'token': self.context['token']})
             query.assert_not_called()
 
     def test_lookup_preserves_row_ids_and_drops_id_when_name_is_edited(self):
@@ -87,7 +118,7 @@ class BridgeTests(unittest.TestCase):
         names[0] = '★Edited👩\u200d🚀'
         rows = [core.Result(name, player_id=str(i), elo=2000, status='current_elo') for i, name in enumerate(names)]
         with patch('engine_bridge.query_players', return_value=rows) as query:
-            result = self.engine.handle({'op': 'lookup', 'token': self.context['token'], 'names': names})
+            result = self.engine.handle({'op': 'lookup', 'third_party': True, 'token': self.context['token'], 'names': names})
         self.assertIsNone(query.call_args.args[6][0])
         self.assertEqual(query.call_args.args[6][1]['id'], 101)
         self.assertEqual(result['results'][0]['queried_name'], names[0])
@@ -99,7 +130,7 @@ class BridgeTests(unittest.TestCase):
         self.data['names'][0] = self.data['names'][1] = '|||👑'
         self.data['row_players'][0]['name'] = self.data['row_players'][1]['name'] = '|||👑'
         with patch('engine_bridge.query_players', return_value=[]) as query:
-            self.engine.handle({'op': 'lookup', 'token': self.context['token']})
+            self.engine.handle({'op': 'lookup', 'third_party': True, 'token': self.context['token']})
         self.assertEqual(query.call_args.args[6][0]['id'], 100)
         self.assertEqual(query.call_args.args[6][1]['id'], 101)
 
@@ -107,7 +138,7 @@ class BridgeTests(unittest.TestCase):
         names = self.data['names'][:]
         names[2] = 'Corrected★玩家'
         with patch('engine_bridge.query_players', return_value=[]) as query:
-            self.engine.handle({'op': 'lookup', 'token': self.context['token'], 'names': names,
+            self.engine.handle({'op': 'lookup', 'third_party': True, 'token': self.context['token'], 'names': names,
                 'enabled': [False, False, True, False, False]})
         self.assertEqual(query.call_args.args[0], ['Corrected★玩家'])
         self.assertEqual(query.call_args.args[6], [None])
@@ -115,14 +146,14 @@ class BridgeTests(unittest.TestCase):
     def test_invalid_levels_and_expired_context_do_not_send_api_requests(self):
         with patch('engine_bridge.query_players') as query:
             with self.assertRaisesRegex(core.ToolError, '1 to 100'):
-                self.engine.handle({'op': 'lookup', 'token': self.context['token'], 'levels': [101, None, None, None, None]})
+                self.engine.handle({'op': 'lookup', 'third_party': True, 'token': self.context['token'], 'levels': [101, None, None, None, None]})
             with self.assertRaisesRegex(core.ToolError, 'expired'):
-                self.engine.handle({'op': 'lookup', 'token': 'missing'})
+                self.engine.handle({'op': 'lookup', 'third_party': True, 'token': 'missing'})
             query.assert_not_called()
 
     def test_empty_name_is_reported_and_disabled_player_is_skipped(self):
         with patch('engine_bridge.query_players', return_value=[]) as query:
-            result = self.engine.handle({'op': 'lookup', 'token': self.context['token'],
+            result = self.engine.handle({'op': 'lookup', 'third_party': True, 'token': self.context['token'],
                 'names': ['', 'Two', 'Three', 'Four', 'Five'], 'enabled': [True, False, True, True, True]})
         self.assertEqual(query.call_args.args[0], ['Three', 'Four', 'Five'])
         self.assertEqual(result['results'][0]['status'], 'name_unreadable')

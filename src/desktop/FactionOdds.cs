@@ -91,21 +91,26 @@ public partial class MainWindow
         if (CrossFaction) _ = LoadFactionsAsync();
     }
 
+    CancellationTokenSource? factionRequest;
     async Task LoadFactionsAsync()
     {
-        if (closed || selfTestReport != null || factionLoading || DateTimeOffset.UtcNow < factionExpiry) return;
+        if (!Preferences.ThirdPartyApis || closed || selfTestReport != null || factionLoading || DateTimeOffset.UtcNow < factionExpiry) return;
+        using var request = new CancellationTokenSource();
+        factionRequest = request;
         factionLoading = true;
         factionBands.Clear();
         NotifyGap();
         try
         {
-            var json = await mapClient.GetStringAsync("https://battlegroup.website/cgi-bin/api.py/meta/elo-winrate");
+            var json = await mapClient.GetStringAsync("https://battlegroup.website/cgi-bin/api.py/meta/elo-winrate", request.Token);
+            request.Token.ThrowIfCancellationRequested();
             factionBands = FactionBand.Parse(json);
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException) { }
         finally
         {
-            factionExpiry = DateTimeOffset.UtcNow.AddMinutes(factionBands.Count == 0 ? 2 : 720);
+            factionRequest = null;
+            factionExpiry = request.IsCancellationRequested ? default : DateTimeOffset.UtcNow.AddMinutes(factionBands.Count == 0 ? 2 : 720);
             factionLoading = false;
             if (!closed) NotifyGap();
         }

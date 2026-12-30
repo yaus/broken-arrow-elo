@@ -492,9 +492,16 @@ class ProviderConnectionError(ToolError):
     """A transient failure eligible for switching public endpoints."""
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 class HttpClient:
     """Serial public requests, with timeouts and bounded retry/rate-limit handling."""
-    def __init__(self, delay: float = 0.4):
+    def __init__(self, delay: float = 0.4, *, game_only=False):
+        self.game_only = game_only
+        self.opener = urllib.request.build_opener(NoRedirect()) if game_only else None
         self.delay = delay
         self.last_request = 0.0
         self.cooldowns: dict[str, float] = {}
@@ -503,6 +510,8 @@ class HttpClient:
         host = urllib.parse.urlsplit(url).netloc
         is_batrace = host in BATRACE_HOSTS
         is_report = host in ('s3.brokenarrowgame.tech', 'api.brokenarrowgame.tech')
+        if self.game_only and (not is_report or urllib.parse.urlsplit(url).scheme != 'https'):
+            raise ToolError('Third-party APIs are disabled.')
         single_attempt = is_batrace or is_report or host == 'battlegroup.website'
         timeout = 25 if host == 'battlegroup.website' else 8 if is_batrace or is_report else 20
         if self.cooldowns.get(host, 0) > time.monotonic():
@@ -516,7 +525,8 @@ class HttpClient:
             self.last_request = time.monotonic()
             try:
                 request = urllib.request.Request(url, data=body, headers=request_headers)
-                with urllib.request.urlopen(request, timeout=timeout) as response:
+                open_url = self.opener.open if self.game_only else urllib.request.urlopen
+                with open_url(request, timeout=timeout) as response:
                     raw = response.read(8_000_001)
                     search_control.checkpoint()
                     if len(raw) > 8_000_000:

@@ -124,3 +124,19 @@ Automatic startup and watchers accept only timestamps within five minutes of now
 Manual **Match image**, **Latest Steam**, **Refresh**, and explicitly approved clipboard captures can still load older sources. The clipboard already present when the application starts is not automatically previewed; **Ctrl+V** or **Clipboard** still opens it. This avoids treating an undated old clipboard bitmap as a new capture.
 
 Up to three player lookups run concurrently, with one tracker session/header set per worker. Existing retry, timeout, history and rate-limit handling remain in use. Results stream into **Match** as each player completes, while source ordering and selection are retained. An individual failure does not discard other players. The average shows current confirmed IDs available so far, with coverage out of five. Exports are saved once the complete lookup finishes.
+
+## Custom YAML themes
+
+Open **Settings → Open YAML folder** or browse to `%LOCALAPPDATA%\BrokenArrowElo\Themes`. Save one UTF-8 file per theme with a `.yaml` or `.yml` extension. Copy the Moonrise example and choose a unique name. Restart the app, then use Ctrl+T.
+
+```yaml
+name: Moonrise
+caption: Midnight gold
+mode: dark
+base: "#101225"
+panel: "#1C2138"
+accent: "#FFDA87"
+secondary: "#92DAFF"
+```
+
+Use light or dark mode. All fields except caption are required. Names can have up to 24 characters and captions up to 36. Quote each six-digit hex color. Files over 16 KiB, duplicate names, unknown keys and color combinations below 4.5 to 1 for checked text pairs are skipped. Settings lists errors by filename. The app generates icons in the icons subfolder.

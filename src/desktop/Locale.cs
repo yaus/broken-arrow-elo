@@ -233,6 +233,9 @@ public static partial class Locale
         ("Ui.Faction", "Faction", "陣營", "阵营"),
         ("Ui.EloOffset", "Elo adjustment", "Elo 調整", "Elo 调整"),
         ("Ui.FactionHelp", "Select the faction for this match. Leave unknown or mixed teams blank.", "選擇本場陣營。未知或混合隊伍請留空。", "选择本场阵营。未知或混合队伍请留空。"),
+        ("Ui.CommunityApis", "Allow third-party APIs", "允許第三方 API", "允许第三方 API"),
+        ("Ui.LimitedStats", "Limited stats", "統計受限", "统计受限"),
+        ("Ui.ApiLimits", "Off by default. Name search, live Elo, map and faction rates, and group estimates are unavailable. Ranked wins and leaves need a known Steam ID. Game servers may still receive IDs. Enabling shares names and IDs with community services.", "預設關閉。無法搜尋名稱、查詢即時 Elo、地圖與陣營勝率或估算組隊。排位勝率及逃兵率需要已知 Steam ID。遊戲伺服器仍可能收到 ID。開啟後會向社群服務傳送名稱與 ID。", "默认关闭。无法搜索名称、查询实时 Elo、地图与阵营胜率或估算组队。排位胜率和逃兵率需要已知 Steam ID。游戏服务器仍可能收到 ID。开启后会向社区服务发送名称和 ID。"),
         ("Ui.AutoDeck", "Infer my faction from the deck name", "從牌組名稱推算我方陣營", "从卡组名称推断我方阵营"),
         ("Ui.FromDeck", "From deck", "依牌組推算", "按卡组推断"),
     ];

@@ -6,7 +6,7 @@ namespace BrokenArrowElo;
 /// <summary>All app windows and the small previews use the same color definitions.</summary>
 public sealed class ColorScheme
 {
-    public static IReadOnlyList<ColorScheme> All { get; } = [
+    public static IReadOnlyList<ColorScheme> All { get; internal set; } = [
         // Name, gallery caption, base, panel, accent, secondary.
         new("Cyber",    "Electric cyan", 0x080C18, 0x10182B, 0x41F2E0, 0xBAA2FF),
         new("Aurora",   "Northern mint", 0x071714, 0x102B26, 0x83FBC4, 0x87D9FF),
@@ -76,7 +76,7 @@ public sealed class ColorScheme
         resources.Add(key, brush);
     }
 
-    ColorScheme(string name, string caption, uint background, uint surface, uint primary, uint secondary,
+    internal ColorScheme(string name, string caption, uint background, uint surface, uint primary, uint secondary,
                 bool light = false, bool highContrast = false)
     {
         Name = name;

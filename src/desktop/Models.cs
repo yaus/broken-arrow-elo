@@ -33,6 +33,8 @@ public static class Wire
 
 public class Settings : Notify
 {
+    bool thirdPartyApis;
+    public bool ThirdPartyApis { get => thirdPartyApis; set => Set(ref thirdPartyApis, value); }
     string uiLanguage = "auto";
     public string UiLanguage
     {
@@ -204,7 +206,7 @@ public class Rating : Notify
     {
         "current_elo" => "Profile Elo", "historical_fallback" => "Match Elo", "saved_elo" => "Saved Elo", "lookup_failed" => "Lookup failed",
         "no_recorded_history" => "No history", "name_unreadable" => "Unreadable", "no_matches" => "No match",
-        "ambiguous" => "Ambiguous", "" => "—", _ => Status.Replace('_', ' ')
+        "limited" => "Limited", "ambiguous" => "Ambiguous", "" => "—", _ => Status.Replace('_', ' ')
     });
     public string StatusHint => Join("\n", MatchChange, RankedSummary, Status switch
     {

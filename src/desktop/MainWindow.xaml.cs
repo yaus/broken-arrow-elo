@@ -166,11 +166,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         lastClipboardSequence = GetClipboardSequenceNumber();
         if (report != null) ShowActivated = false;
         Directory.CreateDirectory(dataDir);
+        var yamlStatus = LoadYamlThemes(report);
         Preferences = LoadSettings();
+        engine.ThirdPartyApis = Preferences.ThirdPartyApis;
         if (report != null) Preferences.UiLanguage = "en";
         Locale.Apply(Preferences.UiLanguage);
         ApplyPalette();
         InitializeComponent();
+        YamlStatus.Text = yamlStatus;
         LocalizeHeaders();
         // Bottom placement can already be right-aligned on pen/touch systems.
         // Define the two anchor points once, independent of Windows menu handedness.
@@ -258,6 +261,26 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     async void PreferencesChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (selfTestReport == null) SaveSettings();
+        if (e.PropertyName == nameof(Settings.ThirdPartyApis))
+        {
+            engine.ThirdPartyApis = Preferences.ThirdPartyApis;
+            Changed(nameof(CanCheckTogether));
+            if (!Preferences.ThirdPartyApis)
+            {
+                mapRequest?.Cancel();
+                factionRequest?.Cancel();
+                mapRates.Clear();
+                factionBands.Clear();
+                nextMapFetch = factionExpiry = default;
+                ClearHistory();
+                ShowDetails = false;
+                SetResults([]);
+                SetOwnResults([]);
+                NotifyMapRate();
+                NotifyGap();
+            }
+            Status = "Refresh the roster to apply the new data sources.";
+        }
         if (e.PropertyName == nameof(Settings.AutoDeck)) ApplyDeck(current, false);
         if (e.PropertyName == nameof(Settings.AutoTogether) && Preferences.AutoTogether && CanCheckTogether)
             await CheckCurrentRosterAsync();
@@ -357,7 +380,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 {
                     SelectPage(1);
                     Status = "Enemy roster ready. Review the players or refresh ratings.";
-                    if (Preferences.AutoTogether) await CheckCurrentRosterAsync();
+                    if (Preferences.ThirdPartyApis && Preferences.AutoTogether) await CheckCurrentRosterAsync();
                 }
                 return;
             }
@@ -481,7 +504,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         if (ProviderHealth.AccessDenied(Ratings.Concat(OwnRatings)))
             Status += "   •   BArmory blocked (403)";
-        if (Preferences.AutoTogether && current.Kind == "log")
+        if (Preferences.ThirdPartyApis && Preferences.AutoTogether && current.Kind == "log")
             await AutoTogetherAsync(current);
     }
 
@@ -976,6 +999,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
         catch (Exception ex) { Status = ex.Message; }
     }
+    void ApiSettingsClick(object sender, RoutedEventArgs e)
+    {
+        SelectPage(2);
+        SettingsPage.UpdateLayout();
+        ApiPanel.BringIntoView();
+    }
+
     void MapStatsClick(object sender, RoutedEventArgs e) => OpenPath("https://battlegroup.website/en/meta/");
     void Born2BattleClick(object sender, RoutedEventArgs e)
     {
@@ -992,6 +1022,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     void ProfileClick(object sender, RoutedEventArgs e)
     {
+        if (!Preferences.ThirdPartyApis) return;
         if (activeNameEditor != null) { e.Handled = true; return; }
         if (SelectedRating != null && Uri.TryCreate(SelectedRating.ProfileUrl, UriKind.Absolute, out var uri) && uri.Scheme == "https") OpenPath(uri.AbsoluteUri);
     }
@@ -1504,7 +1535,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.1.14") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.1.15") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());

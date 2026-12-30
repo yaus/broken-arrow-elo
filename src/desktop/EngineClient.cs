@@ -10,6 +10,7 @@ public sealed class EngineClient : IDisposable
     Process? process;
     readonly SemaphoreSlim gate = new(1);
     readonly SemaphoreSlim writerGate = new(1);
+    public bool ThirdPartyApis { get; set; }
     int sequence;
     bool disposed;
     public event Action<string>? Progress;
@@ -73,6 +74,7 @@ public sealed class EngineClient : IDisposable
                 JsonSerializer.Deserialize<Dictionary<string, object?>>(JsonSerializer.Serialize(body, Wire.Options))!;
             payload["id"] = id;
             payload["op"] = operation;
+            payload["third_party"] = ThirdPartyApis;
             await WriteLineAsync(JsonSerializer.Serialize(payload, Wire.Options));
             while (true)
             {

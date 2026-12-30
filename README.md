@@ -59,7 +59,13 @@ After OCR setup, run the following commands.
 
 ## Data and privacy
 
-Screen recognition runs locally. Depending on the lookup, player names, game IDs, Steam IDs or match IDs are sent to third-party services including BATrace, BArmory, BattleGroup and Broken Arrow statistics endpoints. Provider availability and coverage can change. No personal Steam Web API key is needed.
+The Windows app processes screenshots locally. **Third-party APIs are off by default.** In this mode the app can still send a match ID to the Broken Arrow report server and verified Steam IDs to the game statistics server. Completed reports may provide Elo and known identities may return ranked wins and leaves.
+
+Choose **Limited stats** on the status bar to open Settings. Enabling **Allow third-party APIs** shares names and identifiers with BATrace, BArmory and BattleGroup for player searches, live ratings, map and faction statistics, and possible party estimates. Refresh the roster after switching. Disabling clears displayed community results and leaves previous exports on disk.
+
+## Custom colors
+
+Open **Settings → Open YAML folder**. Copy `Moonrise.yaml`, change its name and colors, then restart and press **Ctrl+T**. The [theme guide](docs/README-WPF.md#custom-yaml-themes) explains validation and supported fields.
 
 Local settings, screenshots and results can contain player information. Keep `%LOCALAPPDATA%/BrokenArrowElo` and game logs private. Review screenshots and reports before sharing them in an issue.
 

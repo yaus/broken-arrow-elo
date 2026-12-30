@@ -192,6 +192,15 @@ public static partial class Locale
         ["Ui.Faction"] = ("Facción", "Faction", "Fraktion", "Фракция", "陣営", "진영"),
         ["Ui.EloOffset"] = ("Ajuste Elo", "Ajustement Elo", "Elo-Anpassung", "Поправка Elo", "Elo補正", "Elo 보정"),
         ["Ui.FactionHelp"] = ("Elige la facción. Deja en blanco si es mixta o desconocida.", "Choisissez la faction. Laissez vide si mixte ou inconnue.", "Fraktion wählen. Bei gemischten oder unbekannten Teams leer lassen.", "Выберите фракцию. Для смешанных или неизвестных команд оставьте пустым.", "陣営を選択してください。混合または不明なら空欄のままにします。", "진영을 선택하세요. 혼합 또는 미상은 비워 두세요."),
+        ["Ui.CommunityApis"] = ("Permitir API de terceros", "Autoriser les API tierces", "Drittanbieter-APIs erlauben", "Разрешить сторонние API", "外部 API を許可", "외부 API 허용"),
+        ["Ui.LimitedStats"] = ("Datos limitados", "Stats limitées", "Weniger Daten", "Мало данных", "統計制限中", "통계 제한"),
+        ["Ui.ApiLimits"] = (
+            "Desactivado por defecto. Sin búsqueda por nombre, Elo actual, tasas por mapa o facción ni grupos. Victorias y abandonos requieren una ID de Steam conocida. El juego puede recibir IDs. Al activar, se comparten nombres e IDs con terceros.",
+            "Désactivé par défaut. Pas de recherche par nom, d’Elo actuel, de taux par carte ou faction ni de groupes. Victoires et abandons exigent un ID Steam connu. Le jeu peut recevoir des ID. Activer transmet noms et ID à des tiers.",
+            "Standardmäßig aus. Keine Namenssuche, Live-Elo, Karten- und Fraktionsquoten oder Gruppenprognosen. Siege und Abbrüche erfordern eine bekannte Steam-ID. Spielserver können IDs erhalten. Aktivieren teilt Namen und IDs mit Dritten.",
+            "По умолчанию отключено. Недоступны поиск по имени, текущий Elo, статистика карт и фракций и оценка групп. Для побед и выходов нужен Steam ID. Серверы игры могут получать ID. При включении имена и ID передаются сторонним сервисам.",
+            "初期設定はオフ。名前検索、現在の Elo、マップ・陣営別勝率、グループ推定は使えません。勝敗と離脱には既知の Steam ID が必要です。ゲーム側には ID が送信される場合があります。オンにすると名前と ID が外部に送信されます。",
+            "기본값은 꺼짐입니다. 이름 검색, 실시간 Elo, 지도 및 진영별 승률, 그룹 추정이 제한됩니다. 승리와 이탈 통계에는 확인된 Steam ID가 필요합니다. 게임 서버에 ID가 전송될 수 있으며 켜면 외부 서비스에 이름과 ID를 보냅니다."),
         ["Ui.AutoDeck"] = ("Deducir mi facción del mazo", "Déduire ma faction du deck", "Fraktion aus Decknamen ableiten", "Определять фракцию по названию колоды", "デッキ名から自陣営を推定", "덱 이름으로 내 진영 추정"),
         ["Ui.FromDeck"] = ("Por mazo", "Selon deck", "Aus Deck", "По колоде", "デッキ推定", "덱 추정"),
     };

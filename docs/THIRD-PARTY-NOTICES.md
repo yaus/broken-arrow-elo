@@ -2,6 +2,7 @@
 
 This distribution contains Python, Tcl/Tk, Pillow, the PyInstaller runtime, and the University of Mannheim Windows build of Tesseract OCR with its bundled native libraries. OCR models are from the official Tesseract repositories. Source locations and license references:
 
+- YamlDotNet 18.1.2 — MIT license in `licenses/YamlDotNet.txt`. https://github.com/aaubry/YamlDotNet
 - Python: https://www.python.org/ — Python Software Foundation License; bundled license in `licenses`.
 - Tcl/Tk: https://www.tcl.tk/ — BSD-style Tcl/Tk license; bundled runtime licensing files.
 - Pillow: https://github.com/python-pillow/Pillow — MIT-CMU license; bundled license in `licenses`.

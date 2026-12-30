@@ -7,7 +7,7 @@ namespace BrokenArrowElo;
 
 public partial class MainWindow
 {
-    public bool CanCheckTogether => Idle && current is { Kind: "log", RowPlayerIds.Length: 5, Names.Length: 5 };
+    public bool CanCheckTogether => Preferences.ThirdPartyApis && Idle && current is { Kind: "log", RowPlayerIds.Length: 5, Names.Length: 5 };
 
     string? historyKey;
     JsonElement? history;
