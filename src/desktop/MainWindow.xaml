@@ -447,6 +447,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.1.14   ·   Eight new color schemes" FontWeight="SemiBold"/>
+         <TextBlock Text="Press Ctrl+T to explore 20 schemes with matching icons, including Crimson, Canopy, Nebula, Alloy, Sakura, Dune, Meadow and Glacier." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.13   ·   Broken Arrow Match Intel" FontWeight="SemiBold"/>
          <TextBlock Text="New name and window branding. Existing settings and launcher paths are preserved." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.12   ·   Deck faction" FontWeight="SemiBold"/>

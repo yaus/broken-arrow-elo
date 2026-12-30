@@ -16,10 +16,18 @@ public sealed class ColorScheme
         new("Iris",     "Discord",       0x1E1F24, 0x2A2C33, 0xB0BAFF, 0xFFAADA),
         new("Pulse",    "Spotify",       0x090B0A, 0x191B1A, 0x39E57B, 0x9EDFFF),
         new("Blackout", "High contrast", 0x000000, 0x090909, 0xFFE35A, 0x73E5FF, highContrast: true),
+        new("Crimson",  "Ruby and ice",  0x190A10, 0x30141F, 0xFF93A9, 0x8CE8FF),
+        new("Canopy",   "Field olive",   0x101508, 0x202918, 0xC9F46A, 0xFFCF8D),
+        new("Nebula",   "Ultraviolet",   0x130B25, 0x26183D, 0xD8ACFF, 0x71F4E5),
+        new("Alloy",    "Silver steel",  0x11171C, 0x222D35, 0xE1EEF7, 0xFFB76B),
         new("Daylight", "GitHub",        0xF3F6FA, 0xFFFFFF, 0x0755AE, 0x68349D, light: true),
         new("Paper",    "Notion",        0xF5F3EE, 0xFFFEFA, 0x37332E, 0x935223, light: true),
         new("Orchid",   "Slack",         0xF5F0F6, 0xFFFBFF, 0x711C71, 0x006666, light: true),
-        new("Tide",     "Sea glass",     0xE9F4F4, 0xFAFFFE, 0x00625E, 0x314899, light: true)
+        new("Tide",     "Sea glass",     0xE9F4F4, 0xFAFFFE, 0x00625E, 0x314899, light: true),
+        new("Sakura",   "Cherry bloom",  0xFBEFF2, 0xFFFCFD, 0xA0184A, 0x42489E, light: true),
+        new("Dune",     "Desert clay",   0xFAF0DD, 0xFFFCF3, 0x913A0C, 0x13586C, light: true),
+        new("Meadow",   "Soft sage",     0xEAF3E6, 0xFCFFF9, 0x236032, 0x734388, light: true),
+        new("Glacier",  "Alpine blue",   0xE6F3FC, 0xFBFEFF, 0x005784, 0x903D22, light: true)
     ];
 
     // The fixed icon is also embedded in the Windows executable.
