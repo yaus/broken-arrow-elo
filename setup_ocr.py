@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -22,7 +23,7 @@ def download(url: str) -> bytes:
         return response.read()
 
 
-def main() -> None:
+def main(*, minimal: bool = False) -> None:
     OCR_DIR.parent.mkdir(parents=True, exist_ok=True)
     binary = OCR_DIR / 'tesseract.exe'
     if not binary.exists():
@@ -44,6 +45,8 @@ def main() -> None:
         installer.write_bytes(data)
         print('Extracting a private OCR copy (no administrator installation)...', flush=True)
         sevenzip = OCR_DIR.parent / '7zip' / 'Files' / '7-Zip' / '7z.exe'
+        if shutil.which("7z.exe"):
+            sevenzip = Path(shutil.which("7z.exe"))
         if not sevenzip.exists():
             # Administrative MSI extraction unpacks files into TARGETDIR without installing.
             package = OCR_DIR.parent / '7zip.msi'
@@ -69,14 +72,18 @@ def main() -> None:
             if len(data) < 100_000:
                 raise RuntimeError('Invalid language download for ' + language)
             target.write_bytes(data)
-    from setup_languages import install
-    install()
+    if not minimal:
+        from setup_languages import install
+        install()
     subprocess.run([str(binary), '--list-langs'], check=True, timeout=15)
 
 
 if __name__ == '__main__':
     try:
-        main()
+        import argparse
+        cli = argparse.ArgumentParser(description=__doc__)
+        cli.add_argument('--minimal', action='store_true', help='Only install baseline OCR languages for tests')
+        main(minimal=cli.parse_args().minimal)
     except Exception as exc:
         print('Setup failed: ' + str(exc), file=sys.stderr)
         sys.exit(1)
