@@ -95,6 +95,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         Changed(nameof(WinBasis)); Changed(nameof(WinHelp));
         Changed(nameof(GapLabel));
+        Changed(nameof(OwnShare)); Changed(nameof(EnemyShare));
+        Changed(nameof(OwnRankedRate)); Changed(nameof(EnemyRankedRate));
         Changed(nameof(OwnWinEstimate));
         Changed(nameof(EnemyWinEstimate));
     }
@@ -261,6 +263,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     async void PreferencesChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (selfTestReport == null) SaveSettings();
+        if (selfTestReport == null && e.PropertyName is (nameof(Settings.OverlayEnabled) or nameof(Settings.OverlayLocked)))
+            SyncOverlay();
         if (e.PropertyName == nameof(Settings.ThirdPartyApis))
         {
             engine.ThirdPartyApis = Preferences.ThirdPartyApis;
@@ -311,7 +315,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     async void WindowLoaded(object sender, RoutedEventArgs e)
     {
-        if (selfTestReport == null) iconTimer.Start();
+        if (selfTestReport == null)
+        {
+            iconTimer.Start();
+            InitOverlayKeys();
+            SyncOverlay();
+        }
         try
         {
             Busy = true;
@@ -1097,7 +1106,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     void CloseClick(object sender, RoutedEventArgs e) => Close();
     void WindowClosing(object? sender, CancelEventArgs e)
     {
-        closed = true; mapRequest?.Cancel(); scanTimer.Stop(); clipboardTimer.Stop(); preview?.Close();
+        closed = true;
+        CloseOverlay();
+        mapRequest?.Cancel(); scanTimer.Stop(); clipboardTimer.Stop(); preview?.Close();
         if (selfTestReport == null) SaveSettings();
         if (iconTimer.IsEnabled) SyncDesktopIcon();
         engine.Dispose(); regionEngine.Dispose();
@@ -1535,7 +1546,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.1.15") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.1.16") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());
@@ -1612,6 +1623,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         report["compact_player_row_height"] = PlayersTable.RowHeight;
         report["compact_enemy_columns"] = PlayersTable.Columns.Where(c => c.Visibility == Visibility.Visible).Select(c => new { header = c.Header, width = c.ActualWidth }).ToArray();
         await CheckAppearance(directory, report, CheckFiveVisibleRows, image);
+        await CheckOverlay(directory, report);
         RenderContent(Path.Combine(directory, "compact.png"));
         var originalMenu = Preferences.CompactMenu;
         Preferences.CompactMenu = false; ApplyMenu(); UpdateLayout();

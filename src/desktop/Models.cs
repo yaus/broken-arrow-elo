@@ -33,6 +33,15 @@ public static class Wire
 
 public class Settings : Notify
 {
+    bool overlayEnabled, overlayExpanded, overlayLocked = true;
+    double overlayOpacity = .8, overlayWidth = 408;
+    public bool OverlayEnabled { get => overlayEnabled; set => Set(ref overlayEnabled, value); }
+    public bool OverlayLocked { get => overlayLocked; set => Set(ref overlayLocked, value); }
+    public bool OverlayExpanded { get => overlayExpanded; set => Set(ref overlayExpanded, value); }
+    public double OverlayOpacity { get => overlayOpacity; set => Set(ref overlayOpacity, Math.Clamp(value, 0, 1)); }
+    public double OverlayWidth { get => overlayWidth; set => Set(ref overlayWidth, Math.Clamp(value, 370, 740)); }
+    public double? OverlayLeft { get; set; }
+    public double? OverlayTop { get; set; }
     bool thirdPartyApis;
     public bool ThirdPartyApis { get => thirdPartyApis; set => Set(ref thirdPartyApis, value); }
     string uiLanguage = "auto";

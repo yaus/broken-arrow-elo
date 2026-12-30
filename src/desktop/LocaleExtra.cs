@@ -192,6 +192,11 @@ public static partial class Locale
         ["Ui.Faction"] = ("Facción", "Faction", "Fraktion", "Фракция", "陣営", "진영"),
         ["Ui.EloOffset"] = ("Ajuste Elo", "Ajustement Elo", "Elo-Anpassung", "Поправка Elo", "Elo補正", "Elo 보정"),
         ["Ui.FactionHelp"] = ("Elige la facción. Deja en blanco si es mixta o desconocida.", "Choisissez la faction. Laissez vide si mixte ou inconnue.", "Fraktion wählen. Bei gemischten oder unbekannten Teams leer lassen.", "Выберите фракцию. Для смешанных или неизвестных команд оставьте пустым.", "陣営を選択してください。混合または不明なら空欄のままにします。", "진영을 선택하세요. 혼합 또는 미상은 비워 두세요."),
+        ["Ui.Overlay"] = ("Mostrar superposición", "Afficher la superposition", "Overlay anzeigen", "Показать оверлей", "オーバーレイを表示", "오버레이 표시"),
+        ["Ui.ClickThrough"] = ("Bloquear y dejar pasar clics", "Verrouiller et laisser passer les clics", "Sperren und Klicks durchlassen", "Пропускать нажатия мыши", "ロックしてクリックを透過", "잠금 및 클릭 통과"),
+        ["Ui.OverlayRoster"] = ("Mostrar jugadores", "Afficher les joueurs", "Spielerliste anzeigen", "Показать игроков", "プレイヤー一覧", "플레이어 목록 표시"),
+        ["Ui.OverlayOpacity"] = ("Opacidad del fondo", "Opacité du fond", "Deckkraft des Hintergrunds", "Непрозрачность фона", "背景の不透明度", "배경 불투명도"),
+        ["Ui.ResetOverlay"] = ("Restablecer posición y tamaño", "Rétablir la taille et la position", "Position und Größe zurücksetzen", "Сбросить положение и размер", "位置とサイズをリセット", "위치와 크기 초기화"),
         ["Ui.CommunityApis"] = ("Permitir API de terceros", "Autoriser les API tierces", "Drittanbieter-APIs erlauben", "Разрешить сторонние API", "外部 API を許可", "외부 API 허용"),
         ["Ui.LimitedStats"] = ("Datos limitados", "Stats limitées", "Weniger Daten", "Мало данных", "統計制限中", "통계 제한"),
         ["Ui.ApiLimits"] = (

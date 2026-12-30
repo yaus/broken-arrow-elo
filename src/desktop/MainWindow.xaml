@@ -445,6 +445,18 @@
          <CheckBox Content="{DynamicResource Ui.LookUpNewPlayersAutomatically}" IsChecked="{Binding Preferences.AutoAfterOcr}"/>
         </StackPanel></Border>
         <Border Grid.Column="2" Style="{StaticResource Card}"><StackPanel>
+         <StackPanel Margin="0,0,0,18">
+          <CheckBox x:Name="OverlaySwitch" Content="{DynamicResource Ui.Overlay}" IsChecked="{Binding Preferences.OverlayEnabled}" FontWeight="SemiBold"/>
+          <TextBlock x:Name="OverlayKeys" Text="Ctrl+Shift+O   ·   Ctrl+Shift+L" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,5,0,9" TextWrapping="Wrap"/>
+          <CheckBox Content="{DynamicResource Ui.ClickThrough}" IsChecked="{Binding Preferences.OverlayLocked}" Margin="0,0,0,8"/>
+          <CheckBox Content="{DynamicResource Ui.OverlayRoster}" IsChecked="{Binding Preferences.OverlayExpanded}" Margin="0,0,0,10"/>
+          <DockPanel>
+           <TextBlock DockPanel.Dock="Right" Text="{Binding Preferences.OverlayOpacity,StringFormat={}{0:P0}}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+           <TextBlock Text="{DynamicResource Ui.OverlayOpacity}" TextWrapping="Wrap"/>
+          </DockPanel>
+          <Slider Minimum="0" Maximum="1" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" Value="{Binding Preferences.OverlayOpacity,Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Ui.OverlayOpacity}" Margin="0,5,0,8"/>
+          <Button Click="ResetOverlay" Content="{DynamicResource Ui.ResetOverlay}" HorizontalAlignment="Left" Style="{StaticResource Quiet}" Padding="9,4"/>
+         </StackPanel>
          <StackPanel x:Name="ApiPanel" Margin="0,0,0,16">
           <CheckBox Content="{DynamicResource Ui.CommunityApis}" IsChecked="{Binding Preferences.ThirdPartyApis,Mode=TwoWay}" IsEnabled="{Binding Idle}" Margin="0,0,0,6"/>
           <TextBlock Text="{DynamicResource Ui.ApiLimits}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
@@ -457,6 +469,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.1.16   ·   Match overlay" FontWeight="SemiBold"/>
+         <TextBlock Text="Show or hide with Ctrl+Shift+O. Ctrl+Shift+L switches between click-through and editing. Adjust background opacity in Settings." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.15   ·   Optional community APIs and YAML themes" FontWeight="SemiBold"/>
          <TextBlock Text="Third-party APIs are off by default. Enable them in Settings for live profiles, map statistics and queue estimates. Open the YAML folder in Settings, edit a copy of the sample and restart to load your theme." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.14   ·   Eight new color schemes" FontWeight="SemiBold"/>

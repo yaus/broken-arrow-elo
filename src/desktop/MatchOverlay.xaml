@@ -1,0 +1,64 @@
+<Window x:Class="BrokenArrowElo.MatchOverlay"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Match Intel" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
+ ShowInTaskbar="False" ShowActivated="False" Topmost="True" SizeToContent="WidthAndHeight"
+ Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="12" UseLayoutRounding="True">
+ <Window.Resources>
+  <DataTemplate x:Key="PlayerLine">
+   <Grid Margin="0,3">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/><ColumnDefinition Width="43"/></Grid.ColumnDefinitions>
+    <TextBlock Text="{Binding Player}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Player}">
+     <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+      <DataTrigger Binding="{Binding HighDeserterRate}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger>
+     </Style.Triggers></Style></TextBlock.Style>
+    </TextBlock>
+    <TextBlock Grid.Column="1" Text="{Binding RankedWinLabel}" TextAlignment="Right" FontSize="10" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="2" Text="{Binding EloLabel}" FontWeight="SemiBold" TextAlignment="Right"/>
+   </Grid>
+  </DataTemplate>
+ </Window.Resources>
+ <Grid Width="{Binding Preferences.OverlayWidth}">
+  <Border x:Name="Plate" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource ControlStroke}" BorderThickness="1" CornerRadius="12" Opacity="{Binding Preferences.OverlayOpacity}"/>
+  <StackPanel Margin="15,10,15,13">
+   <DockPanel x:Name="Handle" Background="#01000000" MouseLeftButtonDown="MoveOverlay" Margin="0,0,0,8">
+    <Button DockPanel.Dock="Right" Content="×" Width="24" Height="23" Padding="0" Style="{StaticResource Quiet}" Click="HideOverlay" ToolTip="Ctrl+Shift+O"/>
+    <Button DockPanel.Dock="Right" Content="⇕" Width="24" Height="23" Padding="0" Style="{StaticResource Quiet}" Click="Expand" ToolTip="{DynamicResource Ui.OverlayRoster}"/>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <Image Source="{DynamicResource AppLogo}" Width="18" Height="18"/>
+     <TextBlock Text="MATCH INTEL" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="6,0,10,0" VerticalAlignment="Center"/>
+     <TextBlock x:Name="LockState" FontSize="10" VerticalAlignment="Center"/>
+    </StackPanel>
+   </DockPanel>
+   <UniformGrid Columns="2">
+    <StackPanel Margin="0,0,8,0">
+     <TextBlock Text="{Binding OwnTeamTitle}" Foreground="{Binding OwnTeamBrush}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding OwnAverageLabel}" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding OwnRankedRate}" Margin="0,0,0,3"/>
+     <TextBlock Text="{Binding OwnWinEstimate,StringFormat={}{0}  ·  WIN EST.}" Foreground="{Binding OwnTeamBrush}" FontWeight="SemiBold"/>
+     <TextBlock Text="{Binding OwnDeserterLabel}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+     <ItemsControl x:Name="OwnRows" ItemsSource="{Binding OwnRatings}" ItemTemplate="{StaticResource PlayerLine}" Margin="0,7,0,0" Visibility="{Binding Preferences.OverlayExpanded,Converter={StaticResource BoolVisibility}}"/>
+    </StackPanel>
+    <StackPanel Margin="8,0,0,0">
+     <TextBlock Text="{Binding EnemyTeamTitle}" Foreground="{Binding EnemyTeamBrush}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding AverageLabel}" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding EnemyRankedRate}" Margin="0,0,0,3"/>
+     <TextBlock Text="{Binding EnemyWinEstimate,StringFormat={}{0}  ·  WIN EST.}" Foreground="{Binding EnemyTeamBrush}" FontWeight="SemiBold"/>
+     <TextBlock Text="{Binding DeserterLabel}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+     <ItemsControl x:Name="EnemyRows" ItemsSource="{Binding Ratings}" ItemTemplate="{StaticResource PlayerLine}" Margin="0,7,0,0" Visibility="{Binding Preferences.OverlayExpanded,Converter={StaticResource BoolVisibility}}"/>
+    </StackPanel>
+   </UniformGrid>
+   <Grid Height="3" Margin="0,10,0,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding OwnShare}"/><ColumnDefinition Width="{Binding EnemyShare}"/></Grid.ColumnDefinitions>
+    <Border Background="{Binding OwnTeamBrush}"/>
+    <Border Grid.Column="1" Background="{Binding EnemyTeamBrush}"/>
+   </Grid>
+   <DockPanel Margin="0,7,0,0">
+    <TextBlock DockPanel.Dock="Right" Text="{Binding GapLabel}" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="10,0"/>
+    <TextBlock Text="{DynamicResource Ui.YourEloGap}" FontWeight="SemiBold"/>
+   </DockPanel>
+  </StackPanel>
+  <Thumb x:Name="Grip" DragDelta="ResizeOverlay" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="17" Height="17" Cursor="SizeWE">
+   <Thumb.Template><ControlTemplate TargetType="Thumb"><Grid Background="Transparent"><Path Data="M 3,12 L 12,3 M 8,12 L 12,8" Stroke="{DynamicResource Muted}" StrokeThickness="1.5"/></Grid></ControlTemplate></Thumb.Template>
+  </Thumb>
+ </Grid>
+</Window>

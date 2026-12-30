@@ -63,6 +63,14 @@ The Windows app processes screenshots locally. **Third-party APIs are off by def
 
 Choose **Limited stats** on the status bar to open Settings. Enabling **Allow third-party APIs** shares names and identifiers with BATrace, BArmory and BattleGroup for player searches, live ratings, map and faction statistics, and possible party estimates. Refresh the roster after switching. Disabling clears displayed community results and leaves previous exports on disk.
 
+## Match overlay
+
+Turn on **Settings → Show match overlay** or press **Ctrl+Shift+O** to show or hide the panel. It starts off. **Background opacity** ranges from transparent at 0% to solid at 100%. Text stays opaque.
+
+Use **Ctrl+Shift+L** to unlock the panel. Drag the header to move it, drag the lower right grip to resize it, and use ⇕ to expand the player list. Lock again to pass clicks through to the game. Settings also has a position reset. Use borderless or windowed mode if exclusive fullscreen hides the panel.
+
+WR pools ranked wins and games across identified players with available history. The estimate and colored bar use the dashboard’s Elo prediction. Missing data appears as a dash.
+
 ## Custom colors
 
 Open **Settings → Open YAML folder**. Copy `Moonrise.yaml`, change its name and colors, then restart and press **Ctrl+T**. The [theme guide](docs/README-WPF.md#custom-yaml-themes) explains validation and supported fields.
