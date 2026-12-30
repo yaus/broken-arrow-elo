@@ -1,4 +1,4 @@
-"""Native desktop interface for the Broken Arrow Elo tool."""
+"""Native desktop interface for the Broken Arrow Match Intel tool."""
 from __future__ import annotations
 
 import argparse
@@ -27,7 +27,7 @@ from multilingual_ocr import language_choices
 from roster_watch import LogRosterWatcher
 from freshness import event_timestamp, is_recent, screenshot_is_recent, STALE_NOTICE
 
-APP_NAME = 'Broken Arrow Elo'
+APP_NAME = 'Broken Arrow Match Intel'
 DATA_DIR = Path(os.environ.get('LOCALAPPDATA', str(core.ROOT))) / 'BrokenArrowElo'
 
 

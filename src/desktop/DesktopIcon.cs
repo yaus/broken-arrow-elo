@@ -27,7 +27,8 @@ internal static class DesktopIcon
         if (Environment.ProcessPath is not string executable) return;
         var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         if (desktop.Length == 0) return;
-        var path = Path.Combine(desktop, Shortcut);
+        var path = Path.Combine(desktop, "Broken Arrow Match Intel.lnk");
+        if (!File.Exists(path)) path = Path.Combine(desktop, Shortcut);
         var newIcon = scheme.Icon.PathOnDisk;
         if (!File.Exists(path) || !File.Exists(newIcon)) return;
         object? link = null;

@@ -7,7 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>BrokenArrowElo</AssemblyName>
     <RootNamespace>BrokenArrowElo</RootNamespace>
-    <Version>3.1.12</Version>
+    <Product>Broken Arrow Match Intel</Product>
+    <AssemblyTitle>Broken Arrow Match Intel</AssemblyTitle>
+    <Version>3.1.13</Version>
     <ApplicationIcon>../../assets/companion-v4/Universal.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

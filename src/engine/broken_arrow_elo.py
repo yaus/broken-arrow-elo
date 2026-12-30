@@ -1352,7 +1352,7 @@ def main() -> int:
         else:
             root = tk.Tk()
             root.withdraw()
-            messagebox.showerror('Broken Arrow Elo', str(exc))
+            messagebox.showerror('Broken Arrow Match Intel', str(exc))
             root.destroy()
         return 1
 

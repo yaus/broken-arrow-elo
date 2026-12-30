@@ -1,12 +1,12 @@
-# Broken Arrow Elo
+# Broken Arrow Match Intel
 
 A Windows companion for comparing Broken Arrow teams from game logs and screenshots. The WPF dashboard displays five players per side, each rating’s source, and how many players contributed to the averages.
 
-[![Windows CI and build](https://github.com/yaus/broken-arrow-elo/actions/workflows/windows.yml/badge.svg)](https://github.com/yaus/broken-arrow-elo/actions/workflows/windows.yml)
+[![Windows CI and build](https://github.com/yaus/broken-arrow-match-intel/actions/workflows/windows.yml/badge.svg)](https://github.com/yaus/broken-arrow-match-intel/actions/workflows/windows.yml)
 
 ## Download a Windows build
 
-Open [Windows CI and build](https://github.com/yaus/broken-arrow-elo/actions/workflows/windows.yml), select a successful main-branch run, and download the Windows x64 artifact while signed in. Extract the entire ZIP and launch BrokenArrowElo.exe. Artifacts expire after 14 days.
+Download the Windows x64 ZIP from the [latest release](https://github.com/yaus/broken-arrow-match-intel/releases/latest). Extract the entire folder and launch **BrokenArrowElo.exe**.
 
 CI compiles the desktop app, tests the Python engine, regenerates icons and runs the packaged app’s self-test on Windows. Pull requests use baseline OCR models. Pushes to main, version tags and manual runs produce the full portable build.
 

@@ -1,6 +1,6 @@
-# Broken Arrow Elo — C# WPF edition
+# Broken Arrow Match Intel — C# WPF edition
 
-Open `BrokenArrowElo.exe` in this folder, or the **Broken Arrow Elo WPF** desktop shortcut. Keep the folder together. The .NET 10 desktop runtime, local OCR worker and full Tesseract language catalog are bundled. No runtime installer is needed. This is a native C# WPF interface using the existing, tested Python engine for OCR, log correlation and public tracker APIs.
+Open `BrokenArrowElo.exe` in this folder, or the **Broken Arrow Match Intel** desktop shortcut. Keep the folder together. The .NET 10 desktop runtime, local OCR worker and full Tesseract language catalog are bundled. No runtime installer is needed. This is a native C# WPF interface using the existing, tested Python engine for OCR, log correlation and public tracker APIs.
 
 The older Tk interface is available from source in src/engine/windows_app.py.
 
@@ -113,7 +113,7 @@ Run `python scripts/generate_icons.py` to rebuild the artwork or add `--check` t
 
 Press **Ctrl+T** to see the 12 themed icons. The app header, running windows and screenshot previews follow the selected scheme. Windows gets a multi-resolution ICO with 15 sizes from 16 to 256 pixels. The executable uses Cyber as its embedded fallback.
 
-The existing **Broken Arrow Elo WPF** desktop shortcut updates when it points to this installation and uses the standard companion icon. Renamed shortcuts, custom icons and other installations stay untouched. Windows may cache a separate icon for a pinned shortcut. The individual ICO files and a [size comparison](../assets/companion-v4/all-schemes.png) are in `assets/companion-v4`.
+The existing **Broken Arrow Match Intel** desktop shortcut updates when it points to this installation and uses the standard companion icon. Renamed shortcuts, custom icons and other installations stay untouched. Windows may cache a separate icon for a pinned shortcut. The individual ICO files and a [size comparison](../assets/companion-v4/all-schemes.png) are in `assets/companion-v4`.
 
 The vector drawing is defined in `src/desktop/CompanionIcon.cs` with colors from `src/desktop/ColorScheme.cs`. The offline WPF self-test exports fresh icons and a comparison sheet next to its report under `icons/`. It checks the size list, transparent corners and three separate chart bars without modifying the desktop shortcut.
 
