@@ -8,10 +8,10 @@
     <AssemblyName>BrokenArrowElo</AssemblyName>
     <RootNamespace>BrokenArrowElo</RootNamespace>
     <Version>3.1.12</Version>
-    <ApplicationIcon>../assets/companion-v4/Universal.ico</ApplicationIcon>
+    <ApplicationIcon>../../assets/companion-v4/Universal.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="../assets/companion-v4/*.ico;../assets/companion-v4/*.png" Link="assets/companion-v4/%(Filename)%(Extension)"
+    <Content Include="../../assets/companion-v4/*.ico;../../assets/companion-v4/*.png" Link="assets/companion-v4/%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

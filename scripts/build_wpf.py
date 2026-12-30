@@ -9,7 +9,7 @@ import sys
 
 from generate_icons import generate_icons
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
@@ -24,12 +24,12 @@ def main():
             raise RuntimeError('Build target escaped the project.')
     generate_icons()
     env = {**os.environ, 'DOTNET_CLI_TELEMETRY_OPTOUT': '1'}
-    subprocess.run([str(sdk), 'publish', str(ROOT / 'csharp/BrokenArrowElo.csproj'), '-c', 'Release',
+    subprocess.run([str(sdk), 'publish', str(ROOT / 'src/desktop/BrokenArrowElo.csproj'), '-c', 'Release',
                     '-r', 'win-x64', '--self-contained', 'true', '-o', str(bundle), '--nologo'], cwd=ROOT, env=env, check=True)
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir', '--console',
                     '--noupx', '--name', 'BrokenArrowEngine', '--distpath', str(ROOT / 'dist/wpf-engine'),
                     '--workpath', str(ROOT / 'build/wpf-engine'), '--specpath', str(ROOT / 'build/wpf-engine'),
-                    str(ROOT / 'engine_bridge.py')], cwd=ROOT, check=True)
+                    str(ROOT / 'src/engine/engine_bridge.py')], cwd=ROOT, check=True)
     engine = bundle / 'Engine'
     shutil.copytree(ROOT / 'dist/wpf-engine/BrokenArrowEngine', engine, dirs_exist_ok=True)
     ocr = engine / 'tools/tesseract'
@@ -56,7 +56,7 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, target)
     for name in ('README-WPF.md', 'THIRD-PARTY-NOTICES.md'):
-        shutil.copy2(ROOT / name, bundle / name)
+        shutil.copy2(ROOT / 'docs' / name, bundle / name)
     checksums = {p.relative_to(bundle).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in bundle.rglob('*') if p.is_file() and p.name != 'SHA256.json'}
     (bundle / 'SHA256.json').write_text(json.dumps(checksums, indent=2), encoding='utf-8')

@@ -10,7 +10,7 @@ import subprocess
 import sys
 import urllib.request
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 OCR_DIR = ROOT / 'tools' / 'tesseract'
 MANIFEST = ('https://raw.githubusercontent.com/microsoft/winget-pkgs/master/'
             'manifests/u/UB-Mannheim/TesseractOCR/5.4.0.20240606/'

@@ -25,12 +25,27 @@ This repository contains source code. Install Python 3.14 with Tcl/Tk and the [.
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller==6.22.3
-.\.venv\Scripts\python.exe setup_ocr.py
-.\.venv\Scripts\python.exe build_wpf.py
+.\.venv\Scripts\python.exe scripts/setup_ocr.py
+.\.venv\Scripts\python.exe scripts/build_wpf.py
 .\Start-BrokenArrowElo-WPF.cmd
 ```
 
 OCR setup downloads Tesseract, 7-Zip and the language models into `tools`. Allow time and disk space for the full language catalog. The output is `dist/BrokenArrowEloWpf`. Keep the folder together.
+
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| src/desktop | C# WPF application, themes, translations and UI checks |
+| src/engine | Python worker, OCR, log reader and tracker clients |
+| tests | Python regression tests and synthetic fixtures |
+| scripts | Windows packaging, OCR setup and the icon generator |
+| assets | Generated theme icons and previews |
+| docs | Dashboard guide and third-party notices |
+| licenses | Third-party license texts |
+| .github/workflows | Automated Windows build and tests |
+
+Run commands from the repository root. Generated dependencies, build output and local results stay outside version control.
 
 ## Tests
 
@@ -38,7 +53,7 @@ After OCR setup, run the following commands.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -q
-.\.venv\Scripts\python.exe generate_icons.py --check
+.\.venv\Scripts\python.exe scripts/generate_icons.py --check
 .\dist\BrokenArrowEloWpf\BrokenArrowElo.exe --self-test results/wpf/check.json
 ```
 
@@ -48,6 +63,6 @@ Screen recognition runs locally. Depending on the lookup, player names, game IDs
 
 Local settings, screenshots and results can contain player information. Keep `%LOCALAPPDATA%/BrokenArrowElo` and game logs private. Review screenshots and reports before sharing them in an issue.
 
-See the [dashboard guide](README-WPF.md) for the calculations, controls and limitations, and [third-party notices](THIRD-PARTY-NOTICES.md) for dependency information.
+See the [dashboard guide](docs/README-WPF.md) for the calculations, controls and limitations, and [third-party notices](docs/THIRD-PARTY-NOTICES.md) for dependency information.
 
 This is an independent community project with no official affiliation to Broken Arrow or the listed services.

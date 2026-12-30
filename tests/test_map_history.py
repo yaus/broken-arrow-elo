@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from map_history import summarize
 from roster_watch import latest_roster
-from test_roster_watch import roster_text
+from tests.test_roster_watch import roster_text
 
 
 def match(fid, end, map_id=5, team=1, winner=1, ranked=True):

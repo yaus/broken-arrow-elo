@@ -55,7 +55,7 @@ public sealed class EngineClient : IDisposable
             if (string.IsNullOrEmpty(source)) throw new IOException("The local Engine folder is missing. Keep the application folder together.");
             info.FileName = System.IO.Path.Combine(source, ".venv", "Scripts", "python.exe");
             info.WorkingDirectory = source;
-            info.ArgumentList.Add(System.IO.Path.Combine(source, "engine_bridge.py"));
+            info.ArgumentList.Add(System.IO.Path.Combine(source, "src", "engine", "engine_bridge.py"));
         }
         process = Process.Start(info) ?? throw new IOException("Could not start the local OCR engine.");
         process.ErrorDataReceived += (_, e) => { if (e.Data != null) Debug.WriteLine(e.Data); };

@@ -105,7 +105,7 @@ class LookupTests(unittest.TestCase):
                          ['bot.batrace.top', 'dash.batrace.top', 'dash.batrace.top'])
 
     def test_screenshot_cannot_confirm_local_team_as_enemy(self):
-        from test_roster_watch import roster_text
+        from tests.test_roster_watch import roster_text
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             (folder / 'match.log').write_text(roster_text(own_team='Bravo'), encoding='utf-8')

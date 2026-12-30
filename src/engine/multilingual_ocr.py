@@ -144,7 +144,7 @@ def recognize_readings(binary: Path, image: Image.Image, language: str = 'auto',
               for model in SCRIPT_MODELS.get(script, []) if model in models]
     baseline = '+'.join(model for model in ('eng', 'rus', 'ell', 'ara', 'heb', 'chi_sim', 'chi_tra', 'jpn', 'kor') if model in models)
     if not baseline:
-        raise RuntimeError('No usable OCR models installed. Run setup_languages.py.')
+        raise RuntimeError('No usable OCR models installed. Run python scripts/setup_languages.py.')
     primary = groups[0] if groups else baseline
     readings = [read_tsv(binary, image, primary, psm, username=username)]
     if readings[0].confidence < 80 or not readings[0].text or script_confidence < 2.5:

@@ -7,7 +7,7 @@ import re
 import time
 import urllib.request
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 TESSDATA = ROOT / 'tools/tesseract/tessdata'
 
 

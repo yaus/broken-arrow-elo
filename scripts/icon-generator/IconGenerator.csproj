@@ -8,8 +8,8 @@
     <RestoreSources>$(MSBuildThisFileDirectory)</RestoreSources>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../csharp/CompanionIcon.cs" Link="CompanionIcon.cs"/>
-    <Compile Include="../csharp/ColorScheme.cs" Link="ColorScheme.cs"/>
-    <Compile Include="../csharp/IconCatalog.cs" Link="IconCatalog.cs"/>
+    <Compile Include="../../src/desktop/CompanionIcon.cs" Link="CompanionIcon.cs"/>
+    <Compile Include="../../src/desktop/ColorScheme.cs" Link="ColorScheme.cs"/>
+    <Compile Include="../../src/desktop/IconCatalog.cs" Link="IconCatalog.cs"/>
   </ItemGroup>
 </Project>

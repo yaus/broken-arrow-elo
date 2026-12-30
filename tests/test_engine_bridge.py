@@ -14,7 +14,7 @@ from PIL import Image
 import broken_arrow_elo as core
 from engine_bridge import Engine
 from roster_watch import latest_roster
-from test_roster_watch import roster_text
+from tests.test_roster_watch import roster_text
 
 
 class BridgeTests(unittest.TestCase):

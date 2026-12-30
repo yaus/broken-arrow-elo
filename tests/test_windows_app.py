@@ -12,7 +12,7 @@ import broken_arrow_elo as core
 import windows_app as desktop
 import clipboard_capture as clipboard
 from roster_watch import latest_roster
-from test_roster_watch import roster_text
+from tests.test_roster_watch import roster_text
 
 
 class DesktopTests(unittest.TestCase):

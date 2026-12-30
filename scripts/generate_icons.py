@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'assets' / 'companion-v4'
 
 
@@ -15,10 +15,10 @@ def generate_icons(output=OUTPUT, *, check=False):
     local = ROOT / 'tools' / 'dotnet' / 'dotnet.exe'
     sdk = str(local) if local.is_file() else shutil.which('dotnet')
     if not sdk:
-        raise RuntimeError('The Windows .NET 10 SDK is required. See README-WPF.md.')
+        raise RuntimeError('The Windows .NET 10 SDK is required. See docs/README-WPF.md.')
     output = Path(output).resolve()
     with tempfile.TemporaryDirectory(prefix='elo-icons-') as staging:
-        subprocess.run([sdk, 'run', '--project', str(ROOT / 'icon-generator' / 'IconGenerator.csproj'),
+        subprocess.run([sdk, 'run', '--project', str(ROOT / 'scripts/icon-generator' / 'IconGenerator.csproj'),
                         '--configuration', 'Release', '--no-launch-profile', '--', staging],
                        env={**os.environ, 'DOTNET_CLI_TELEMETRY_OPTOUT': '1'}, cwd=ROOT, check=True)
         generated = sorted(Path(staging).iterdir())

@@ -26,3 +26,4 @@ obj/
 *.pfx
 *.png
 !assets/companion-v4/*.png
+*_wpftmp.csproj

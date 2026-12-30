@@ -97,7 +97,7 @@ class SearchControlTests(unittest.TestCase):
 
     def test_stdio_worker_accepts_controls_while_a_request_is_paused(self):
         with tempfile.TemporaryDirectory() as folder:
-            process = subprocess.Popen([sys.executable, str(Path('engine_bridge.py').resolve())],
+            process = subprocess.Popen([sys.executable, str(Path(__file__).resolve().parents[1] / 'src/engine/engine_bridge.py')],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 text=True, encoding='utf-8', env={**os.environ, 'LOCALAPPDATA': folder},
                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))

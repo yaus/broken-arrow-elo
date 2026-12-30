@@ -32,7 +32,7 @@ from PIL import Image, ImageFilter, ImageOps, ImageTk
 from multilingual_ocr import Reading, recognize, recognize_readings, read_tsv
 import search_control
 
-ROOT = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
+ROOT = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[2]
 APP_ID = '1604270'
 ROW_TOPS = (330, 493, 655, 818, 980)
 USER_AGENT = 'Mozilla/5.0'
@@ -123,7 +123,7 @@ def tesseract_binary(override: Path | None = None) -> Path:
     for candidate in choices:
         if candidate and candidate.is_file():
             return candidate
-    raise ToolError('Tesseract OCR is missing. Run Setup-BrokenArrowElo.ps1 once.')
+    raise ToolError('Tesseract OCR is missing. Run python scripts/setup_ocr.py once.')
 
 
 def run_ocr(binary: Path, picture: Image.Image, languages: str = 'auto', psm: str = '7') -> str:
@@ -304,7 +304,7 @@ def extract_names(path: Path, binary: Path, enhancement_dir: Path | None = None,
     missing = required - available
     if missing:
         raise ToolError('Missing OCR languages: ' + ', '.join(sorted(missing))
-                        + '. Run Setup-BrokenArrowElo.ps1.')
+                        + '. Run python scripts/setup_ocr.py.')
     with Image.open(path) as original:
         picture = prepare_screenshot(original)
     if enhancement_dir:
