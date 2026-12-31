@@ -81,11 +81,12 @@ public class Settings : Notify
         set
         {
             if (!Set(ref fontScale, Math.Clamp(value, .85, 1.45))) return;
-            Changed(nameof(OverlayBody)); Changed(nameof(OverlayMetric)); Changed(nameof(OverlaySmall));
+            Changed(nameof(OverlayBody)); Changed(nameof(OverlayMetric)); Changed(nameof(OverlaySmall)); Changed(nameof(OverlayRate));
         }
     }
     [JsonIgnore] public double OverlayBody => 14 * fontScale;
     [JsonIgnore] public double OverlayMetric => 26 * fontScale;
+    [JsonIgnore] public double OverlayRate => Math.Max(10, 10.5 * fontScale);
     [JsonIgnore] public double OverlaySmall => 12 * fontScale;
 
     // Keep legacy preferences readable and preserve the last roster format on collapse.

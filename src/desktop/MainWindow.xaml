@@ -536,6 +536,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.3.7   ·   Smaller overlay rates" FontWeight="SemiBold"/>
+         <TextBlock Text="Win and deserter rates use a smaller text size in the overlay and simulation." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.6   ·   Overlay simulation" FontWeight="SemiBold"/>
          <TextBlock Text="Preview all four layouts with fictional teams inside Settings. Adjust width, size, text and opacity before enabling the overlay." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.5   ·   Offline mode and privacy" FontWeight="SemiBold"/>

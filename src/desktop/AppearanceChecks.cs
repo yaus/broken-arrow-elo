@@ -186,7 +186,8 @@ public partial class MainWindow
                 Preferences.OverlayScale = mode switch { 0=>.9, 1=>1.6, _=>1.1 };
                 Preferences.OverlayLocked = mode != 2;
                 await SettleLayout();
-                if (OverlayLayoutPicker.SelectedIndex != mode || string.IsNullOrWhiteSpace(OverlayLayoutPicker.SelectionBoxItem?.ToString()) ||
+                if (System.Windows.Documents.TextElement.GetFontSize(Simulation.OwnSummary) != Preferences.OverlayRate || Preferences.OverlayRate >= Preferences.OverlaySmall ||
+                    OverlayLayoutPicker.SelectedIndex != mode || string.IsNullOrWhiteSpace(OverlayLayoutPicker.SelectionBoxItem?.ToString()) ||
                     !Simulation.IsVisible || Simulation.Plate.Background != palette["Panel"] ||
                     Simulation.Plate.Opacity != Preferences.OverlayOpacity || Simulation.Roster.IsVisible != (mode>=2) ||
                     Simulation.Tools.IsVisible == Preferences.OverlayLocked || Simulation.OwnRows.Items.Count != 5 ||

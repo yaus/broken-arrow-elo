@@ -16,7 +16,7 @@
       <DataTrigger Binding="{Binding HighDeserterRate}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger>
      </Style.Triggers></Style></TextBlock.Style>
     </TextBlock>
-    <TextBlock Grid.Column="1" Text="{Binding RankedWinLabel}" Margin="6,0,10,0" TextAlignment="Right" FontSize="{Binding DataContext.Preferences.OverlaySmall,RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="1" Text="{Binding RankedWinLabel}" Margin="6,0,10,0" TextAlignment="Right" FontSize="{Binding DataContext.Preferences.OverlayRate,RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Center"/>
     <TextBlock Grid.Column="2" Text="{Binding EloLabel}" FontWeight="SemiBold" TextAlignment="Right"/>
    </Grid>
   </DataTemplate>
@@ -33,8 +33,8 @@
     <Grid Margin="0,2,0,0">
      <WrapPanel TextElement.FontSize="{Binding DataContext.Preferences.OverlaySmall,RelativeSource={RelativeSource AncestorType=Window}}">
       <TextBlock Text="{Binding OverlayLevel}" ToolTip="{Binding LevelDetails}"/>
-      <TextBlock Text="{Binding RankedWinLabel}" ToolTip="{Binding RankedSummary}" Margin="9,0"/>
-      <TextBlock Text="{Binding DeserterLabel}" ToolTip="{Binding DeserterDetails}">
+      <TextBlock Text="{Binding RankedWinLabel}" VerticalAlignment="Center" FontSize="{Binding DataContext.Preferences.OverlayRate,RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="{Binding RankedSummary}" Margin="9,0"/>
+      <TextBlock Text="{Binding DeserterLabel}" VerticalAlignment="Center" FontSize="{Binding DataContext.Preferences.OverlayRate,RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="{Binding DeserterDetails}">
        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
         <DataTrigger Binding="{Binding HighDeserterRate}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger>
        </Style.Triggers></Style></TextBlock.Style>
@@ -92,7 +92,7 @@
       </Viewbox>
       <TextBlock Text="{Binding OwnWinEstimate}" Foreground="{Binding OwnTeamBrush}" FontSize="{Binding Preferences.OverlayBody}" FontWeight="Bold" VerticalAlignment="Center" ToolTip="{DynamicResource Ui.EstimateLabel}"/>
      </WrapPanel>
-     <StackPanel x:Name="OwnSummary" Style="{StaticResource ExpandedSection}" TextElement.FontSize="{Binding Preferences.OverlaySmall}">
+     <StackPanel x:Name="OwnSummary" Style="{StaticResource ExpandedSection}" TextElement.FontSize="{Binding Preferences.OverlayRate}">
       <TextBlock Text="{Binding OwnRankedRate}" Margin="0,0,0,2"/>
       <TextBlock Text="{Binding OwnDeserterLabel}" TextWrapping="Wrap"/>
      </StackPanel>
@@ -107,7 +107,7 @@
       </Viewbox>
       <TextBlock Text="{Binding EnemyWinEstimate}" Foreground="{Binding EnemyTeamBrush}" FontSize="{Binding Preferences.OverlayBody}" FontWeight="Bold" VerticalAlignment="Center" ToolTip="{DynamicResource Ui.EstimateLabel}"/>
      </WrapPanel>
-     <StackPanel x:Name="EnemySummary" Style="{StaticResource ExpandedSection}" TextElement.FontSize="{Binding Preferences.OverlaySmall}">
+     <StackPanel x:Name="EnemySummary" Style="{StaticResource ExpandedSection}" TextElement.FontSize="{Binding Preferences.OverlayRate}">
       <TextBlock Text="{Binding EnemyRankedRate}" Margin="0,0,0,2"/>
       <TextBlock Text="{Binding DeserterLabel}" TextWrapping="Wrap"/>
      </StackPanel>
