@@ -35,15 +35,45 @@ public class Settings : Notify
 {
     bool gameOnly = true;
     public bool OverlayGameOnly { get => gameOnly; set => Set(ref gameOnly, value); }
+    double fontScale = 1;
+    public double OverlayFontScale
+    {
+        get => fontScale;
+        set
+        {
+            if (!Set(ref fontScale, Math.Clamp(value, .85, 1.45))) return;
+            Changed(nameof(OverlayBody)); Changed(nameof(OverlayMetric)); Changed(nameof(OverlaySmall));
+        }
+    }
+    [JsonIgnore] public double OverlayBody => 14 * fontScale;
+    [JsonIgnore] public double OverlayMetric => 26 * fontScale;
+    [JsonIgnore] public double OverlaySmall => 12 * fontScale;
+
+    // Keep legacy preferences readable and preserve the last roster format on collapse.
+    bool minimal;
+    public bool OverlayMinimal { get => minimal; set { if (Set(ref minimal, value)) Changed(nameof(OverlayMode)); } }
+    [JsonIgnore] public int OverlayMode
+    {
+        get => OverlayMinimal ? 0 : !OverlayExpanded ? 1 : OverlayStats ? 3 : 2;
+        set
+        {
+            if (value is < 0 or > 3 || value == OverlayMode) return;
+            minimal = value == 0;
+            overlayExpanded = value >= 2;
+            if (overlayExpanded) overlayStats = value == 3;
+            Changed(nameof(OverlayMode)); Changed(nameof(OverlayMinimal));
+            Changed(nameof(OverlayExpanded)); Changed(nameof(OverlayStats));
+        }
+    }
     bool overlayStats;
-    public bool OverlayStats { get => overlayStats; set => Set(ref overlayStats, value); }
+    public bool OverlayStats { get => overlayStats; set { if (Set(ref overlayStats, value)) Changed(nameof(OverlayMode)); } }
     bool overlayEnabled, overlayExpanded, overlayLocked = true;
     double overlayScale = 1.1;
     public double OverlayScale { get => overlayScale; set => Set(ref overlayScale, Math.Clamp(value, .9, 1.6)); }
     double overlayOpacity = .8, overlayWidth = 454;
     public bool OverlayEnabled { get => overlayEnabled; set => Set(ref overlayEnabled, value); }
     public bool OverlayLocked { get => overlayLocked; set => Set(ref overlayLocked, value); }
-    public bool OverlayExpanded { get => overlayExpanded; set => Set(ref overlayExpanded, value); }
+    public bool OverlayExpanded { get => overlayExpanded; set { if (Set(ref overlayExpanded, value)) Changed(nameof(OverlayMode)); } }
     public double OverlayOpacity { get => overlayOpacity; set => Set(ref overlayOpacity, Math.Clamp(value, 0, 1)); }
     public double OverlayWidth { get => overlayWidth; set => Set(ref overlayWidth, Math.Clamp(value, 370, 740)); }
     public double? OverlayLeft { get; set; }

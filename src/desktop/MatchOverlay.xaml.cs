@@ -36,7 +36,7 @@ public partial class MatchOverlay : Window
         SetBits(HandleId, ExtendedStyle, locked ? bits | Transparent : bits & ~Transparent);
         LockState.Text = locked ? "🔒  Ctrl+Shift+L" : "✥  Ctrl+Shift+L";
         Handle.Cursor = locked ? Cursors.Arrow : Cursors.SizeAll;
-        WidthGrip.Visibility = Grip.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
+        Tools.Visibility = WidthGrip.Visibility = Grip.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
     }
 
     internal void Place()
@@ -79,13 +79,8 @@ public partial class MatchOverlay : Window
     }
 
     void HideOverlay(object sender, RoutedEventArgs e) => settings.OverlayEnabled = false;
-    void ToggleStats(object sender, RoutedEventArgs e)
-    {
-        settings.OverlayStats = !settings.OverlayExpanded || !settings.OverlayStats;
-        settings.OverlayExpanded = true;
-    }
+    void CycleMode(object sender, RoutedEventArgs e) => settings.OverlayMode = (settings.OverlayMode + 1) % 4;
 
-    void Expand(object sender, RoutedEventArgs e) => settings.OverlayExpanded = !settings.OverlayExpanded;
 }
 
 public partial class MainWindow
@@ -107,8 +102,8 @@ public partial class MainWindow
 
     MatchOverlay? overlay;
     HwndSource? keySource;
-    const int ShowKey = 0x4D01, LockKey = 0x4D02;
-    bool showRegistered, lockRegistered;
+    const int ShowKey = 0x4D01, LockKey = 0x4D02, ModeKey = 0x4D03;
+    bool showRegistered, lockRegistered, modeRegistered;
     [DllImport("user32.dll")]
     static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
     [DllImport("user32.dll")]
@@ -121,14 +116,17 @@ public partial class MainWindow
         const uint modifiers = 0x4000 | 2 | 4; // no repeat, Ctrl, Shift
         showRegistered = RegisterHotKey(keySource.Handle, ShowKey, modifiers, 'O');
         lockRegistered = RegisterHotKey(keySource.Handle, LockKey, modifiers, 'L');
+        modeRegistered = RegisterHotKey(keySource.Handle, ModeKey, modifiers, 'M');
         OverlayKeys.Text = "Ctrl+Shift+O  Show/hide" + (showRegistered ? "" : " (unavailable)") +
-            "   ·   Ctrl+Shift+L  Lock" + (lockRegistered ? "" : " (unavailable)");
+            "   ·   Ctrl+Shift+L  Lock" + (lockRegistered ? "" : " (unavailable)") +
+            "   ·   Ctrl+Shift+M  Layout" + (modeRegistered ? "" : " (unavailable)");
     }
 
     IntPtr OverlayKey(IntPtr hwnd, int msg, IntPtr id, IntPtr data, ref bool handled)
     {
         if (msg != 0x0312 || closed) return IntPtr.Zero;
         if (id == ShowKey) Preferences.OverlayEnabled = !Preferences.OverlayEnabled;
+        else if (id == ModeKey && Preferences.OverlayEnabled) Preferences.OverlayMode = (Preferences.OverlayMode + 1) % 4;
         else if (id == LockKey && Preferences.OverlayEnabled) Preferences.OverlayLocked = !Preferences.OverlayLocked;
         else return IntPtr.Zero;
         handled = true;
@@ -201,6 +199,7 @@ public partial class MainWindow
         Preferences.OverlayLeft = Preferences.OverlayTop = null;
         Preferences.OverlayWidth = 454;
         Preferences.OverlayScale = 1.1;
+        Preferences.OverlayFontScale = 1;
         overlay?.Place();
         SaveOverlayPosition();
     }
@@ -211,6 +210,7 @@ public partial class MainWindow
         if (keySource != null)
         {
             if (showRegistered) UnregisterHotKey(keySource.Handle, ShowKey);
+            if (modeRegistered) UnregisterHotKey(keySource.Handle, ModeKey);
             if (lockRegistered) UnregisterHotKey(keySource.Handle, LockKey);
             keySource.RemoveHook(OverlayKey);
         }
@@ -232,6 +232,8 @@ public partial class MainWindow
         if (!handled || !Preferences.OverlayEnabled) throw new InvalidOperationException("Overlay shortcut failed.");
         Preferences.OverlayLocked = true;
         Preferences.OverlayExpanded = true;
+        Preferences.OverlayMinimal = false;
+        Preferences.OverlayFontScale = 1;
         Preferences.OverlayStats = false;
         Preferences.OverlayWidth = 454;
         Preferences.OverlayScale = 1;
@@ -255,6 +257,33 @@ public partial class MainWindow
             throw new InvalidOperationException("Detailed player stats failed.");
         RenderVisual((FrameworkElement)view.Content, Path.Combine(directory, "overlay-stats.png"));
         report["overlay_player_stats_checked"] = true;
+        double scoreSize = view.OwnScore.FontSize;
+        Preferences.OverlayFontScale = 1.25;
+        await SettleLayout();
+        view.UpdateLayout();
+        if (view.OwnScore.FontSize <= scoreSize || Math.Abs(view.ActualWidth - 454) > 2)
+            throw new InvalidOperationException("Text size changed the panel width or failed to apply.");
+        Preferences.OverlayFontScale = 1;
+        for (int mode = 0; mode < 4; mode++)
+        {
+            OverlayKey(IntPtr.Zero, 0x0312, ModeKey, IntPtr.Zero, ref handled);
+            await SettleLayout();
+            view.UpdateLayout();
+            if (Preferences.OverlayMode != mode || view.Roster.IsVisible != (mode >= 2) ||
+                view.OwnSummary.IsVisible != (mode != 0))
+                throw new InvalidOperationException($"Overlay mode {mode} failed.");
+            RenderVisual((FrameworkElement)view.Content, Path.Combine(directory, $"layout-{mode}.png"));
+        }
+        Preferences.OverlayWidth = 370;
+        Preferences.OverlayFontScale = 1.45;
+        await SettleLayout();
+        view.UpdateLayout();
+        if (Math.Abs(view.ActualWidth - 370) > 2 || view.OwnScore.ActualWidth < 120)
+            throw new InvalidOperationException("Narrow overlay did not fit the large team rating.");
+        RenderVisual((FrameworkElement)view.Content, Path.Combine(directory, "overlay-narrow.png"));
+        Preferences.OverlayWidth = 454;
+        Preferences.OverlayFontScale = 1;
+        report["overlay_modes_and_font_checked"] = true;
         var savedPalette = Preferences.Palette;
         var root = (System.Windows.Controls.Grid)view.Content;
         Preferences.OverlayOpacity = 0;

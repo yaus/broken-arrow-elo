@@ -65,13 +65,19 @@ Choose **Limited stats** on the status bar to open Settings. Enabling **Allow th
 
 ## Match overlay
 
-Turn on **Settings → Show match overlay** or press **Ctrl+Shift+O** to show or hide the panel. It starts off. With **Only while Broken Arrow is active** checked (the default), it hides when you switch away or minimize the game and stays inside the game window. Disable this option to preview it on the desktop. **Background opacity** ranges from transparent at 0% to solid at 100%. Text stays opaque. A theme-aware halo protects text contrast. Adjust **Overlay text and size** from 90% to 160% to scale the entire readout.
+Enable **Show match overlay** in Settings. It starts off and stays inside the active Broken Arrow window by default. Turn off **Only while Broken Arrow is active** to preview on the desktop. Try borderless or windowed mode if exclusive fullscreen hides it.
 
-Use **Ctrl+Shift+L** to unlock the panel. Drag the header to move it, drag the lower right corner to scale the whole display or the right edge to change width, and use ⇕ to expand the player list. Lock again to pass clicks through to the game. Settings also has a position reset. Use borderless or windowed mode if exclusive fullscreen hides the panel.
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+Shift+O | Show or hide the panel |
+| Ctrl+Shift+L | Unlock for editing or lock to pass clicks through |
+| Ctrl+Shift+M | Cycle minimal, team summary, roster and detailed stats |
 
-Select **Detailed player stats** in Settings or use ▥ on the unlocked overlay for level, Elo, ranked win rate and deserter rate. Red marks leave rates above 5%. OCR marks a screenshot level when a profile level is unavailable.
+Use **Text size** (85–145%) to change the lettering while keeping the same width. Rows can wrap and increase the height. **Overall size** (90–160%) scales the entire panel. Adjust the background independently from transparent to solid. When unlocked, drag the header to move, the bottom right corner to scale or the right edge to change width.
 
-WR pools ranked wins and games across identified players with available history. The estimate and colored bar use the dashboard’s Elo prediction. Missing data appears as a dash.
+The large numbers show average Elo. The adjacent percentages and bar estimate each side’s win probability. WR pools ranked games across identified players with available history. Detailed stats include level, Elo, ranked win rate and deserter rate. Red marks leave rates above 5%. OCR identifies a screenshot level when profile data is unavailable.
+
+Starting another copy of v3.2.0 in the same Windows user session brings the existing window forward. Close earlier versions before upgrading. Automated self-tests run separately.
 
 ## Custom colors
 

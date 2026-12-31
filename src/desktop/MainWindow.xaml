@@ -450,8 +450,17 @@
           <TextBlock x:Name="OverlayKeys" Text="Ctrl+Shift+O   ·   Ctrl+Shift+L" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,5,0,9" TextWrapping="Wrap"/>
           <CheckBox Content="{DynamicResource Ui.GameOnly}" IsChecked="{Binding Preferences.OverlayGameOnly}" Margin="0,0,0,8"/>
           <CheckBox Content="{DynamicResource Ui.ClickThrough}" IsChecked="{Binding Preferences.OverlayLocked}" Margin="0,0,0,8"/>
-          <CheckBox Content="{DynamicResource Ui.OverlayStats}" IsChecked="{Binding Preferences.OverlayStats}" Margin="0,0,0,8"/>
-          <CheckBox Content="{DynamicResource Ui.OverlayRoster}" IsChecked="{Binding Preferences.OverlayExpanded}" Margin="0,0,0,10"/>
+          <ComboBox SelectedIndex="{Binding Preferences.OverlayMode,Mode=TwoWay}" Margin="0,2,0,12" AutomationProperties.Name="{DynamicResource Ui.Overlay}">
+           <ComboBoxItem Content="{DynamicResource Ui.Minimal}"/>
+           <ComboBoxItem Content="{DynamicResource Ui.SummaryView}"/>
+           <ComboBoxItem Content="{DynamicResource Ui.OverlayRoster}"/>
+           <ComboBoxItem Content="{DynamicResource Ui.OverlayStats}"/>
+          </ComboBox>
+          <DockPanel>
+           <TextBlock DockPanel.Dock="Right" Text="{Binding Preferences.OverlayFontScale,StringFormat={}{0:P0}}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+           <TextBlock Text="{DynamicResource Ui.TextSize}"/>
+          </DockPanel>
+          <Slider Minimum="0.85" Maximum="1.45" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" Value="{Binding Preferences.OverlayFontScale,Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Ui.TextSize}" Margin="0,5,0,8"/>
           <DockPanel>
            <TextBlock DockPanel.Dock="Right" Text="{Binding Preferences.OverlayOpacity,StringFormat={}{0:P0}}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
            <TextBlock Text="{DynamicResource Ui.OverlayOpacity}" TextWrapping="Wrap"/>
@@ -476,6 +485,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.2.0   ·   Overlay layouts and text size" FontWeight="SemiBold"/>
+         <TextBlock Text="Choose a minimal score strip, team summary, roster or detailed stats. Resize text separately from the panel. Launching again restores the open window." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.19   ·   Game-only overlay" FontWeight="SemiBold"/>
          <TextBlock Text="The overlay hides when you switch away from Broken Arrow. Turn off the active-game restriction in Settings to show it on the desktop." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.18   ·   Overlay readability" FontWeight="SemiBold"/>
