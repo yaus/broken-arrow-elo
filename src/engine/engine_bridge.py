@@ -148,15 +148,16 @@ class Engine:
                     self.contexts[self.roster_token] = roster.data()
                     context = self.describe(self.roster_token)
             shot = None
-            try:
-                path = core.latest_screenshot(roots)
-                stat = path.stat()
-                if automatic and not screenshot_is_recent(path):
-                    stale = True
-                else:
-                    shot = {'path': str(path), 'signature': f'{path}:{stat.st_mtime_ns}'}
-            except (core.ToolError, OSError):
-                pass
+            if request.get('screenshots', True):
+                try:
+                    path = core.latest_screenshot(roots)
+                    stat = path.stat()
+                    if automatic and not screenshot_is_recent(path):
+                        stale = True
+                    else:
+                        shot = {'path': str(path), 'signature': f'{path}:{stat.st_mtime_ns}'}
+                except (core.ToolError, OSError):
+                    pass
             return {'roster': context, 'roster_key': repr(self.roster_key) if roster else '',
                     'notice': STALE_NOTICE if stale and not context else self.watcher.notice, 'screenshot': shot,
                     'match_status': match_status}

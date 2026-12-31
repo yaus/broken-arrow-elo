@@ -34,15 +34,6 @@ public partial class MainWindow
         return result;
     }
 
-    async Task CheckCurrentRosterAsync()
-    {
-        if (!CanCheckTogether || current is not { } source || selfTestReport != null) return;
-        Busy = true;
-        try { await AutoTogetherAsync(source); }
-        catch (OperationCanceledException) { }
-        finally { await FinishBusyAsync(); }
-    }
-
     async Task AutoTogetherAsync(SourceContext source)
     {
         if (closed || Stopping || selfTestReport != null || SameHistory(source)) return;

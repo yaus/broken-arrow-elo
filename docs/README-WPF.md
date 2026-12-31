@@ -31,6 +31,10 @@ Press **Ctrl+T** or click the color swatches in the title bar. Choose a scheme t
 - **Review** lets you check each crop, edit names and levels, and deselect rows. On **Match**, double-click the player name or OCR level and press **Enter** to update that player. **Esc** cancels the edit.
 - **Settings** contains the theme gallery, automatic capture and lookup switches, recognition language, version history and results folder. The menu button toggles the navigation labels.
 
+Online lookup is manual by default. Loading a game log or screenshot prepares names for review. Choose **Look up players** or **Refresh** to request statistics. Pressing Enter after changing a player name or level requests an update for that player.
+
+Automatic lookup requires explicit consent. It remains enabled until switched off, including across restarts. It can run after loading a roster, reading a match image or detecting the end of a match. Community providers, group checks, local recording, each monitoring source, the overlay and showing the overlay outside the game have separate warnings. Upgrading from versions before 3.3.2 resets these choices once. Existing history is preserved.
+
 Automatic loading skips sources older than five minutes. The manual game-log and Steam buttons can load older matches. The app checks the local game log every three seconds when enabled. Partial or ambiguous rosters may have missing figures. Levels are capped at 100. Unicode names are supported, but OCR can confuse similar glyphs. Always check uncertain readings before lookup.
 
 ## Data and processes
@@ -91,7 +95,7 @@ The center Elo gap card shows both Elo-only estimates (enemy on the left, your t
 
 ## Current-match queue estimates in 3.1.6
 
-Turn on **Settings → Automatic updates → Estimate who queued together this match** to check the enemy roster when loading a game log. This is off by default. **Played together** also runs the check on demand. Results are reused for the same match and roster. Chain-link icons between neighboring avatars identify possible groups. A trio has two links, and a group of four has three. Group members appear next to each other on the dashboard. Review retains the original game-log order.
+Turn on **Settings → Automatic updates → Estimate who queued together this match** to check the enemy roster during a game-log lookup. This is off by default. **Played together** also runs the check on demand. Results are reused for the same match and roster. Chain-link icons between neighboring avatars identify possible groups. A trio has two links, and a group of four has three. Group members appear next to each other on the dashboard. Review retains the original game-log order.
 
 The app uses earlier game IDs only. Each member must have played on the same side in the same most recent available game within 90 minutes before this roster, with at least three shared games in total. For each member a two-state Markov model counts how often a shared game is followed by another shared game. The score is 100 times the lowest member estimate, using (repeat transitions + 1) / (opportunities + 2). A group needs a score of 60 or more, two repeat transitions per player and direct links between all members. These are heuristic thresholds. The score cannot establish party membership. Incomplete history can hide likely groups.
 

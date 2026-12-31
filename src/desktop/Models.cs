@@ -33,10 +33,34 @@ public static class Wire
 
 public class Settings : Notify
 {
-    bool saveHistory = true;
-    public bool SaveHistory { get => saveHistory; set => Set(ref saveHistory, value); }
+    public int ConsentVersion { get; set; }
+    internal Func<string, bool>? ConfirmRisk { get; set; }
+
+    internal void PrepareConsent(Func<string, bool> confirm)
+    {
+        // Older settings recorded preferences without a per-feature decision.
+        if (ConsentVersion != 1)
+        {
+            saveHistory = overlayEnabled = thirdPartyApis = autoTogether = false;
+            logs = screenshots = clipboard = automatic = false;
+            gameOnly = true;
+            ConsentVersion = 1;
+        }
+        ConfirmRisk = confirm;
+    }
+
+    void SetProtected(ref bool field, bool value, [CallerMemberName] string name = "")
+    {
+        if (field == value) return;
+        bool risky = name == nameof(OverlayGameOnly) ? !value : value;
+        if (risky && ConfirmRisk != null && !ConfirmRisk(name)) return;
+        Set(ref field, value, name);
+    }
+
+    bool saveHistory;
+    public bool SaveHistory { get => saveHistory; set => SetProtected(ref saveHistory, value); }
     bool gameOnly = true;
-    public bool OverlayGameOnly { get => gameOnly; set => Set(ref gameOnly, value); }
+    public bool OverlayGameOnly { get => gameOnly; set => SetProtected(ref gameOnly, value); }
     double fontScale = 1;
     public double OverlayFontScale
     {
@@ -73,7 +97,7 @@ public class Settings : Notify
     double overlayScale = 1.1;
     public double OverlayScale { get => overlayScale; set => Set(ref overlayScale, Math.Clamp(value, .9, 1.6)); }
     double overlayOpacity = .8, overlayWidth = 454;
-    public bool OverlayEnabled { get => overlayEnabled; set => Set(ref overlayEnabled, value); }
+    public bool OverlayEnabled { get => overlayEnabled; set => SetProtected(ref overlayEnabled, value); }
     public bool OverlayLocked { get => overlayLocked; set => Set(ref overlayLocked, value); }
     public bool OverlayExpanded { get => overlayExpanded; set { if (Set(ref overlayExpanded, value)) Changed(nameof(OverlayMode)); } }
     public double OverlayOpacity { get => overlayOpacity; set => Set(ref overlayOpacity, Math.Clamp(value, 0, 1)); }
@@ -81,7 +105,7 @@ public class Settings : Notify
     public double? OverlayLeft { get; set; }
     public double? OverlayTop { get; set; }
     bool thirdPartyApis;
-    public bool ThirdPartyApis { get => thirdPartyApis; set => Set(ref thirdPartyApis, value); }
+    public bool ThirdPartyApis { get => thirdPartyApis; set => SetProtected(ref thirdPartyApis, value); }
     string uiLanguage = "auto";
     public string UiLanguage
     {
@@ -93,17 +117,17 @@ public class Settings : Notify
     bool autoDeck = true;
     public bool AutoDeck { get => autoDeck; set => Set(ref autoDeck, value); }
     bool autoTogether;
-    public bool AutoTogether { get => autoTogether; set => Set(ref autoTogether, value); }
+    public bool AutoTogether { get => autoTogether; set => SetProtected(ref autoTogether, value); }
     bool matchIcon = true;
     public bool MatchIcon { get => matchIcon; set => Set(ref matchIcon, value); }
     bool compactMenu;
     public bool CompactMenu { get => compactMenu; set => Set(ref compactMenu, value); }
-    bool logs = true, screenshots = true, clipboard = true, automatic = true;
+    bool logs, screenshots, clipboard, automatic;
     string language = "auto";
-    public bool WatchLogs { get => logs; set => Set(ref logs, value); }
-    public bool WatchNew { get => screenshots; set => Set(ref screenshots, value); }
-    public bool WatchClipboard { get => clipboard; set => Set(ref clipboard, value); }
-    public bool AutoAfterOcr { get => automatic; set => Set(ref automatic, value); }
+    public bool WatchLogs { get => logs; set => SetProtected(ref logs, value); }
+    public bool WatchNew { get => screenshots; set => SetProtected(ref screenshots, value); }
+    public bool WatchClipboard { get => clipboard; set => SetProtected(ref clipboard, value); }
+    public bool AutoAfterOcr { get => automatic; set => SetProtected(ref automatic, value); }
     public string OcrLanguage { get => language; set => Set(ref language, value); }
     public string LastClipboardDigest { get; set; } = "";
 }

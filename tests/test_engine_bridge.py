@@ -177,6 +177,12 @@ class BridgeTests(unittest.TestCase):
                 self.assertEqual(a['roster']['token'], b['roster']['token'])
         self.assertEqual(len(self.engine.contexts), 2)
 
+    def test_disabled_screenshot_watcher_skips_steam_images(self):
+        with patch.object(core, 'steam_roots', return_value=[]), patch.object(core, 'latest_screenshot') as latest:
+            result = self.engine.handle({'op': 'scan', 'logs': False, 'screenshots': False, 'automatic': True})
+            self.assertIsNone(result['screenshot'])
+            latest.assert_not_called()
+
     def test_paused_log_scan_does_not_read_game_logs(self):
         with patch.object(self.engine.watcher, 'poll') as poll, \
                 patch.object(core, 'steam_roots', return_value=[]), \

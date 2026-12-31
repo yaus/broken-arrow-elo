@@ -88,7 +88,6 @@ public partial class MainWindow
         field = value;
         Changed(property);
         NotifyGap();
-        if (CrossFaction) _ = LoadFactionsAsync();
     }
 
     CancellationTokenSource? factionRequest;

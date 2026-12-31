@@ -489,6 +489,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.3.2   ·   Privacy controls" FontWeight="SemiBold"/>
+         <TextBlock Text="Automatic lookup, monitoring, local recording, community APIs and the overlay now require individual consent. Review your settings after upgrading." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.1   ·   Simplified lookups" FontWeight="SemiBold"/>
          <TextBlock Text="Online profile lookups use BattleGroup and BATrace. Ranked wins and leaves come from game statistics for verified identities." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.0   ·   Local player history" FontWeight="SemiBold"/>

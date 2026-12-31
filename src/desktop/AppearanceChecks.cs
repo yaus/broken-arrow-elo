@@ -61,6 +61,30 @@ public partial class MainWindow
         if (!JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(defaults, Wire.Options), Wire.Options)!.ThirdPartyApis)
             throw new InvalidOperationException("API preference was lost.");
         report["third_party_default_off"] = true;
+        var legacy = JsonSerializer.Deserialize<Settings>("""{"auto_after_ocr":true,"watch_logs":true,"watch_new":true,"watch_clipboard":true,"save_history":true,"third_party_apis":true,"auto_together":true,"overlay_enabled":true,"overlay_game_only":false}""", Wire.Options)!;
+        int prompts = 0;
+        bool accept = false;
+        legacy.PrepareConsent(_ => { prompts++; return accept; });
+        foreach (string key in new[] { "AutoAfterOcr", "WatchLogs", "WatchNew", "WatchClipboard", "SaveHistory", "ThirdPartyApis", "AutoTogether", "OverlayEnabled", "OverlayGameOnly" })
+        {
+            var prop = typeof(Settings).GetProperty(key)!;
+            bool risk = key != "OverlayGameOnly";
+            bool Enabled() => (bool)prop.GetValue(legacy)! == risk;
+            prompts = 0;
+            accept = false;
+            if (Enabled()) throw new InvalidOperationException("Legacy consent " + key);
+            prop.SetValue(legacy, risk);
+            if (Enabled() || prompts != 1) throw new InvalidOperationException("Decline " + key);
+            accept = true;
+            prop.SetValue(legacy, risk);
+            if (!Enabled() || prompts != 2) throw new InvalidOperationException("Accept " + key);
+            var savedConsent = JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(legacy, Wire.Options), Wire.Options)!;
+            savedConsent.PrepareConsent(_ => throw new InvalidOperationException("Unexpected startup prompt"));
+            if ((bool)prop.GetValue(savedConsent)! != risk) throw new InvalidOperationException("Save " + key);
+            prop.SetValue(legacy, !risk);
+            if (Enabled() || prompts != 2) throw new InvalidOperationException("Disable " + key);
+        }
+        report["consent_checked"] = true;
         var ocr = Preferences.OcrLanguage;
         foreach (var (code, caption, label) in new[] { ("zh-Hant", "設定", "目前 Elo"), ("zh-Hans", "设置", "当前 Elo"),
             ("es", "Ajustes", "Elo actual"),

@@ -16,7 +16,8 @@ CI compiles the desktop app, tests the Python engine, regenerates icons and runs
 - **Lobby screenshot** lets you select player names and review OCR results before searching. Clipboard images require approval before processing.
 - **Elo gap** compares two full teams with compatible ratings. Select both factions to include a community statistics adjustment.
 - **Played together** compares earlier matches. Chain links mark opponents who may have queued together. Scores are heuristics and cannot establish party membership.
-- **Settings** includes nine interface languages, independent OCR language selection, automatic checks and color schemes.
+- **Online lookup** is manual by default. Use **Look up players**, **Refresh**, or press Enter after editing a player. Enabling automatic lookup authorizes background requests for new rosters, match endings and OCR results until switched off. Enabling community APIs separately allows those providers to receive lookup data.
+- **Settings** includes nine interface languages, independent OCR language selection, opt-in monitoring and color schemes.
 
 ## Build on Windows x64
 
@@ -65,7 +66,7 @@ Choose **Limited stats** on the status bar to open Settings. Enabling **Allow th
 
 ## Local player history
 
-Press **Ctrl+H** or choose **Player history**. The app records complete game-log rosters by match ID and local account in `%LOCALAPPDATA%\BrokenArrowElo\history.sqlite3`. Switch off **Save game log rosters locally** to stop automatic recording. Existing entries remain. **Import older logs** scans local Steam game logs on demand without requesting remote statistics.
+Press **Ctrl+H** or choose **Player history**. Enable **Save game log rosters locally** to record complete game-log rosters by match ID and local account in `%LOCALAPPDATA%\BrokenArrowElo\history.sqlite3`. Switch off **Save game log rosters locally** to stop automatic recording. Existing entries remain. **Import older logs** scans local Steam game logs on demand without requesting remote statistics.
 
 Search by game ID, observed name, alias or a previously verified Steam ID. A game ID alone cannot identify a Steam account. Select a player to see their shared matches, then select a match to inspect its roster. Save a private note or watchlist star. On the next two-team lookup, ★ marks watched players and ↺ counts earlier completed encounters. Unconfirmed endings and likely cancellations are excluded from completed counts. The Elo graph uses up to 30 verified post-match ratings saved during lookups. Importing a log alone does not supply Elo.
 
