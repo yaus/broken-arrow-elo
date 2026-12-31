@@ -191,6 +191,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Height = Math.Clamp(workArea.Height - 24, MinHeight, Height);
         ApplyMenu();
         DataContext = this;
+        RefreshSimulation();
         WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 0, ResizeBorderThickness = new(6), GlassFrameThickness = new(0), CornerRadius = new(0) });
         engine.Progress += message => Dispatcher.BeginInvoke(() => { if (!closed && Busy && !Stopping) Status = message; });
         engine.PartialResults += data =>
@@ -279,6 +280,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     async void PreferencesChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (selfTestReport == null) SaveSettings();
+        if (e.PropertyName == nameof(Settings.OverlayLocked)) Simulation.SetLocked(Preferences.OverlayLocked);
         if (selfTestReport == null && e.PropertyName is (nameof(Settings.OverlayEnabled) or nameof(Settings.OverlayLocked) or nameof(Settings.OverlayGameOnly)))
             SyncOverlay();
         if (e.PropertyName == nameof(Settings.SaveHistory)) engine.RecordHistory = selfTestReport == null && Preferences.SaveHistory;
@@ -307,6 +309,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (e.PropertyName == nameof(Settings.UiLanguage))
         {
             Locale.Apply(Preferences.UiLanguage);
+            RefreshSimulation();
             LocalizeHeaders();
             if (current is { Kind: "log" } source)
                 ContextLabel = LogContext(source);
@@ -318,6 +321,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (e.PropertyName is nameof(Settings.Palette) or nameof(Settings.MatchIcon))
         {
             ApplyPalette();
+            RefreshSimulation();
             if (selfTestReport == null)
             {
                 // Wait until keyboard navigation through the gallery settles.
@@ -1566,7 +1570,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.5") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.6") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());

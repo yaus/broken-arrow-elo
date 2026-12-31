@@ -85,7 +85,7 @@ Use **API terms and privacy** in History or Settings for Valve, game publisher a
 
 ## Match overlay
 
-Enable **Show match overlay** in Settings. It starts off and stays inside the active Broken Arrow window by default. Turn off **Only while Broken Arrow is active** to preview on the desktop. Try borderless or windowed mode if exclusive fullscreen hides it.
+Use the simulation beside the overlay controls in **Settings** to test each layout, theme, width, scale, text size and opacity. Fictional players are shown locally even when the live overlay is off. The preview scales to fit and reports the full overlay dimensions in Windows logical units. Enable **Show match overlay** in Settings. It starts off and stays inside the active Broken Arrow window by default. Turn off **Only while Broken Arrow is active** to preview on the desktop. Try borderless or windowed mode if exclusive fullscreen hides it.
 
 | Shortcut | Action |
 | --- | --- |

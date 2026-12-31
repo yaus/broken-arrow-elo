@@ -170,6 +170,44 @@ public partial class MainWindow
         if (!PalettePicker.IsVisible || PalettePicker.Items.Count != ColorScheme.All.Count || Preferences.Palette != saved)
             throw new InvalidOperationException("Color scheme shortcut failed.");
 
+        var previous = (Preferences.OverlayMode, Preferences.OverlayOpacity, Preferences.OverlayWidth, Preferences.OverlayFontScale, Preferences.OverlayScale, Preferences.OverlayLocked);
+        var enabled = Preferences.OverlayEnabled;
+        OverlaySettingsCard.BringIntoView();
+        int reviewed = 0;
+        foreach (var palette in ColorScheme.All)
+        {
+            Preferences.Palette = palette.Name;
+            for (int mode=0; mode<4; mode++)
+            {
+                Preferences.OverlayMode = mode;
+                Preferences.OverlayWidth = mode switch { 0=>370, 1=>740, _=>454 };
+                Preferences.OverlayOpacity = mode switch { 0=>0, 1=>1, 2=>.45, _=>.8 };
+                Preferences.OverlayFontScale = mode switch { 0=>1.45, 1=>.85, _=>1 };
+                Preferences.OverlayScale = mode switch { 0=>.9, 1=>1.6, _=>1.1 };
+                Preferences.OverlayLocked = mode != 2;
+                await SettleLayout();
+                if (OverlayLayoutPicker.SelectedIndex != mode || string.IsNullOrWhiteSpace(OverlayLayoutPicker.SelectionBoxItem?.ToString()) ||
+                    !Simulation.IsVisible || Simulation.Plate.Background != palette["Panel"] ||
+                    Simulation.Plate.Opacity != Preferences.OverlayOpacity || Simulation.Roster.IsVisible != (mode>=2) ||
+                    Simulation.Tools.IsVisible == Preferences.OverlayLocked || Simulation.OwnRows.Items.Count != 5 ||
+                    Simulation.EnemyRows.Items.Count != 5 || Simulation.OwnScore.Text != "2140" ||
+                    Math.Abs(SimulatedBounds.ActualWidth-Preferences.OverlayWidth*Preferences.OverlayScale)>2 || Math.Abs(Simulation.ActualWidth-Preferences.OverlayWidth)>1 || Preferences.OverlayEnabled != enabled)
+                    throw new InvalidOperationException($"Simulation failed for {palette.Name} layout {mode}");
+                if (palette.Name is "Cyber" or "Daylight" or "Blackout" or "Ember")
+                {
+                    SettingsPage.ScrollToVerticalOffset(OverlaySettingsCard.TranslatePoint(new Point(), SettingsPage).Y + SettingsPage.VerticalOffset);
+                    await SettleLayout();
+                    RenderContent(Path.Combine(directory, $"sim-{palette.Name}-{mode}.png"));
+                }
+                reviewed++;
+            }
+        }
+        report["simulation_cases"]=reviewed;
+        (Preferences.OverlayMode, Preferences.OverlayOpacity, Preferences.OverlayWidth, Preferences.OverlayFontScale, Preferences.OverlayScale, Preferences.OverlayLocked)=previous;
+        Preferences.Palette=saved;
+        PalettePicker.BringIntoView();
+        await SettleLayout();
+
         // Change the theme with an open crop and tooltip to exercise separate WPF presentation sources.
         var crop = new Int32Rect(100, 50, 1280, 720);
         var previewWindow = new PreviewWindow(this, sample, DateTime.Now, (_, _) =>

@@ -34,9 +34,7 @@ public partial class MatchOverlay : Window
         bool locked = settings.OverlayLocked;
         int bits = StyleBits(HandleId, ExtendedStyle) | NoActivate;
         SetBits(HandleId, ExtendedStyle, locked ? bits | Transparent : bits & ~Transparent);
-        LockState.Text = locked ? "🔒  Ctrl+Shift+L" : "✥  Ctrl+Shift+L";
-        Handle.Cursor = locked ? Cursors.Arrow : Cursors.SizeAll;
-        Tools.Visibility = WidthGrip.Visibility = Grip.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
+        Face.SetLocked(locked);
     }
 
     internal void Place()
@@ -50,7 +48,7 @@ public partial class MatchOverlay : Window
             Math.Max(SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - ActualHeight));
     }
 
-    void MoveOverlay(object sender, MouseButtonEventArgs e)
+    internal void MoveOverlay(object sender, MouseButtonEventArgs e)
     {
         if (settings.OverlayLocked || e.LeftButton != MouseButtonState.Pressed) return;
         DragMove();
@@ -71,15 +69,15 @@ public partial class MatchOverlay : Window
         settings.OverlayScale *= 1 + delta;
     }
 
-    void ResizeOverlay(object sender, DragDeltaEventArgs e)
+    internal void ResizeOverlay(object sender, DragDeltaEventArgs e)
     {
         settings.OverlayLeft = Left;
         settings.OverlayTop = Top;
         settings.OverlayWidth += e.HorizontalChange;
     }
 
-    void HideOverlay(object sender, RoutedEventArgs e) => settings.OverlayEnabled = false;
-    void CycleMode(object sender, RoutedEventArgs e) => settings.OverlayMode = (settings.OverlayMode + 1) % 4;
+    internal void HideOverlay(object sender, RoutedEventArgs e) => settings.OverlayEnabled = false;
+    internal void CycleMode(object sender, RoutedEventArgs e) => settings.OverlayMode = (settings.OverlayMode + 1) % 4;
 
 }
 
@@ -244,24 +242,24 @@ public partial class MainWindow
         view.UpdateLayout();
         if (Math.Abs(view.ActualWidth - 454) > 2)
             throw new InvalidOperationException($"Overlay width was {view.ActualWidth}.");
-        if (!view.ClickThrough || !view.Topmost || view.Opacity != 1 || Math.Abs(view.Plate.Opacity - .35) > .001 ||
-            !view.OwnRows.IsVisible || view.OwnRows.Items.Count != OwnRatings.Count || view.EnemyRows.Items.Count != Ratings.Count)
+        if (!view.ClickThrough || !view.Topmost || view.Opacity != 1 || Math.Abs(view.Face.Plate.Opacity - .35) > .001 ||
+            !view.Face.OwnRows.IsVisible || view.Face.OwnRows.Items.Count != OwnRatings.Count || view.Face.EnemyRows.Items.Count != Ratings.Count)
             throw new InvalidOperationException("Overlay layout or opacity failed.");
         RenderVisual(view.Content as FrameworkElement ?? throw new InvalidOperationException(), Path.Combine(directory, "overlay.png"));
         double compactHeight = view.ActualHeight;
         Preferences.OverlayStats = true;
         await SettleLayout();
         view.UpdateLayout();
-        if (view.ActualHeight <= compactHeight || view.OwnRows.ItemTemplate != view.Resources["DetailedPlayer"] ||
-            view.EnemyRows.ItemTemplate != view.Resources["DetailedPlayer"])
+        if (view.ActualHeight <= compactHeight || view.Face.OwnRows.ItemTemplate != view.Face.Resources["DetailedPlayer"] ||
+            view.Face.EnemyRows.ItemTemplate != view.Face.Resources["DetailedPlayer"])
             throw new InvalidOperationException("Detailed player stats failed.");
         RenderVisual((FrameworkElement)view.Content, Path.Combine(directory, "overlay-stats.png"));
         report["overlay_player_stats_checked"] = true;
-        double scoreSize = view.OwnScore.FontSize;
+        double scoreSize = view.Face.OwnScore.FontSize;
         Preferences.OverlayFontScale = 1.25;
         await SettleLayout();
         view.UpdateLayout();
-        if (view.OwnScore.FontSize <= scoreSize || Math.Abs(view.ActualWidth - 454) > 2)
+        if (view.Face.OwnScore.FontSize <= scoreSize || Math.Abs(view.ActualWidth - 454) > 2)
             throw new InvalidOperationException("Text size changed the panel width or failed to apply.");
         Preferences.OverlayFontScale = 1;
         for (int mode = 0; mode < 4; mode++)
@@ -269,8 +267,8 @@ public partial class MainWindow
             OverlayKey(IntPtr.Zero, 0x0312, ModeKey, IntPtr.Zero, ref handled);
             await SettleLayout();
             view.UpdateLayout();
-            if (Preferences.OverlayMode != mode || view.Roster.IsVisible != (mode >= 2) ||
-                view.OwnSummary.IsVisible != (mode != 0))
+            if (Preferences.OverlayMode != mode || view.Face.Roster.IsVisible != (mode >= 2) ||
+                view.Face.OwnSummary.IsVisible != (mode != 0))
                 throw new InvalidOperationException($"Overlay mode {mode} failed.");
             RenderVisual((FrameworkElement)view.Content, Path.Combine(directory, $"layout-{mode}.png"));
         }
@@ -278,7 +276,7 @@ public partial class MainWindow
         Preferences.OverlayFontScale = 1.45;
         await SettleLayout();
         view.UpdateLayout();
-        if (Math.Abs(view.ActualWidth - 370) > 2 || view.OwnScore.ActualWidth < 120)
+        if (Math.Abs(view.ActualWidth - 370) > 2 || view.Face.OwnScore.ActualWidth < 120)
             throw new InvalidOperationException("Narrow overlay did not fit the large team rating.");
         RenderVisual((FrameworkElement)view.Content, Path.Combine(directory, "overlay-narrow.png"));
         Preferences.OverlayWidth = 454;
@@ -293,9 +291,9 @@ public partial class MainWindow
             await SettleLayout();
             bool light = ColorScheme.Resolve(name).Light;
             var expected = light ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black;
-            if (view.Readout.Effect is not System.Windows.Media.Effects.DropShadowEffect outline ||
-                view.Halo.Effect is not System.Windows.Media.Effects.DropShadowEffect halo ||
-                outline.Color != expected || halo.Color != expected || view.Plate.Opacity != 0)
+            if (view.Face.Readout.Effect is not System.Windows.Media.Effects.DropShadowEffect outline ||
+                view.Face.Halo.Effect is not System.Windows.Media.Effects.DropShadowEffect halo ||
+                outline.Color != expected || halo.Color != expected || view.Face.Plate.Opacity != 0)
                 throw new InvalidOperationException("Overlay contrast failed for " + name);
             root.Background = light ? System.Windows.Media.Brushes.Black : System.Windows.Media.Brushes.White;
             await SettleLayout();
@@ -319,11 +317,11 @@ public partial class MainWindow
         Preferences.OverlayExpanded = false;
         SyncOverlay();
         await SettleLayout();
-        if (Math.Abs(view.ActualWidth - 480) > 2 || view.ClickThrough || view.Plate.Opacity != 0 || view.OwnRows.IsVisible)
+        if (Math.Abs(view.ActualWidth - 480) > 2 || view.ClickThrough || view.Face.Plate.Opacity != 0 || view.Face.OwnRows.IsVisible)
             throw new InvalidOperationException("Overlay edit mode failed.");
-        if (!view.Grip.IsVisible || !view.WidthGrip.IsVisible)
+        if (!view.Face.Grip.IsVisible || !view.Face.WidthGrip.IsVisible)
             throw new InvalidOperationException("Resize handles unavailable.");
-        view.ScaleOverlay(view.Grip, new DragDeltaEventArgs(48, 20));
+        view.ScaleOverlay(view.Face.Grip, new DragDeltaEventArgs(48, 20));
         await SettleLayout();
         if (view.ActualWidth <= 480 || Preferences.OverlayScale <= 1)
             throw new InvalidOperationException("Corner scaling failed.");
