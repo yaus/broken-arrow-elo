@@ -13,44 +13,55 @@ public partial class MainWindow
     readonly List<QueueGroup> chains = new();
     Point[] chainPositions = [];
 
+    readonly List<QueueGroup> ownChains = new();
+    Point[] ownPositions = [];
+
     void UpdateChains()
     {
-        chains.Clear();
-        chainPositions = [];
-        ChainCanvas.Children.Clear();
-        foreach (var row in Ratings) row.QueueScore = null;
-        if (history is JsonElement report && current != null && SameHistory(current))
+        var selected = SelectedRating;
+        chainPositions = ownPositions = [];
+        JsonElement? enemy = current != null && SameHistory(current) ? history : null;
+        UpdateSide(Ratings, chains, ChainCanvas, enemy);
+        UpdateSide(OwnRatings, ownChains, OwnChainCanvas,
+            enemy is JsonElement data && data.TryGetProperty("own", out var own) ? own : null);
+        PlayersTable.CanUserSortColumns = chains.Count == 0;
+        if (chains.Count > 0)
+            foreach (var column in PlayersTable.Columns) column.SortDirection = null;
+        if (selected != null && Ratings.Contains(selected)) SelectedRating = selected;
+    }
+
+    static void UpdateSide(IList<Rating> rows, List<QueueGroup> groups, Canvas canvas, JsonElement? side)
+    {
+        groups.Clear();
+        canvas.Children.Clear();
+        foreach (var row in rows) row.QueueScore = null;
+        if (side is JsonElement report)
         {
             foreach (var group in report.GetProperty("links").EnumerateArray())
             {
                 var ids = group.GetProperty("ids").EnumerateArray().Select(x => x.GetString()).ToHashSet();
-                var members = Ratings.Where(r => r.MatchType == "local roster ID" && ids.Contains(r.PlayerId)).ToArray();
+                var members = rows.Where(r => r.MatchType == "local roster ID" && ids.Contains(r.PlayerId)).ToArray();
                 if (members.Length < 2 || members.Length != ids.Count || members.Select(r => r.PlayerId).Distinct().Count() != ids.Count) continue;
                 var score = group.GetProperty("score").GetInt32();
                 foreach (var member in members) member.QueueScore = score;
-                chains.Add(new(members, score, group.GetProperty("count").GetInt32()));
+                groups.Add(new(members, score, group.GetProperty("count").GetInt32()));
             }
         }
-        // Sort only the dashboard view. Keep Ratings, editor slots and
-        // the original ID order intact for partial results and corrections.
-        var view = (ListCollectionView)CollectionViewSource.GetDefaultView(Ratings);
-        var selected = SelectedRating;
-        PlayersTable.CanUserSortColumns = chains.Count == 0;
-        if (chains.Count == 0) view.CustomSort = null;
+        // Preserve original roster slots for lookups and edits.
+        var view = (ListCollectionView)CollectionViewSource.GetDefaultView(rows);
+        if (groups.Count == 0) view.CustomSort = null;
         else
         {
             var order = new Dictionary<Rating, int>();
-            foreach (var row in Ratings)
+            foreach (var row in rows)
             {
                 if (order.ContainsKey(row)) continue;
-                var group = chains.FirstOrDefault(g => g.Players.Contains(row));
+                var group = groups.FirstOrDefault(g => g.Players.Contains(row));
                 foreach (var member in group?.Players ?? [row]) order.TryAdd(member, order.Count);
             }
-            foreach (var column in PlayersTable.Columns) column.SortDirection = null;
             view.CustomSort = Comparer<Rating>.Create((a, b) => order[a].CompareTo(order[b]));
         }
-        if (selected != null && Ratings.Contains(selected)) SelectedRating = selected;
-        ChainCanvas.InvalidateArrange();
+        canvas.InvalidateArrange();
     }
 
     static Border? FindAvatar(DependencyObject root)
@@ -63,23 +74,30 @@ public partial class MainWindow
 
     void ChainLayoutUpdated(object? sender, EventArgs args)
     {
-        if (chains.Count == 0 || !ChainCanvas.IsVisible || !PlayersTable.IsArrangeValid) return;
+        DrawSide(PlayersTable, ChainCanvas, chains, ref chainPositions);
+        DrawSide(OwnPlayersList, OwnChainCanvas, ownChains, ref ownPositions);
+    }
+
+    static void DrawSide(ItemsControl list, Canvas canvas, List<QueueGroup> chains, ref Point[] chainPositions)
+    {
+        if (chains.Count == 0 || !canvas.IsVisible || !list.IsArrangeValid) return;
         var positions = new List<Point>();
         foreach (var group in chains)
         foreach (var player in group.Players)
         {
-            if (PlayersTable.ItemContainerGenerator.ContainerFromItem(player) is not DataGridRow row || !row.IsArrangeValid ||
-                FindAvatar(row) is not Border avatar || !avatar.IsArrangeValid)
+            var row = list.ItemContainerGenerator.ContainerFromItem(player) as FrameworkElement;
+            var target = row is DataGridRow gridRow ? FindAvatar(gridRow) : row;
+            if (target == null || !target.IsArrangeValid)
             {
                 chainPositions = [];
-                if (ChainCanvas.Children.Count > 0) ChainCanvas.Children.Clear();
+                if (canvas.Children.Count > 0) canvas.Children.Clear();
                 return;
             }
-            positions.Add(avatar.TranslatePoint(new Point(avatar.ActualWidth / 2, avatar.ActualHeight / 2), ChainCanvas));
+            positions.Add(target.TranslatePoint(new Point(list is DataGrid ? target.ActualWidth / 2 : 11, target.ActualHeight / 2), canvas));
         }
         if (positions.SequenceEqual(chainPositions)) return;
         chainPositions = positions.ToArray();
-        ChainCanvas.Children.Clear();
+        canvas.Children.Clear();
         int offset = 0;
         for (int lane = 0; lane < chains.Count; lane++)
         {
@@ -108,7 +126,7 @@ public partial class MainWindow
                 System.Windows.Automation.AutomationProperties.SetName(icon, tip);
                 Canvas.SetLeft(icon, (a.X + b.X - size) / 2);
                 Canvas.SetTop(icon, (a.Y + b.Y - size) / 2);
-                ChainCanvas.Children.Add(icon);
+                canvas.Children.Add(icon);
             }
         }
     }

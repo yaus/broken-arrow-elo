@@ -438,7 +438,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             !oldSource.RowPlayerIds.SequenceEqual(source.RowPlayerIds));
         if (!SameHistory(source)) ClearHistory();
         if (oldSource?.Kind == "log" && source.Kind == "log" && source.FightId != "" && source.FightId == oldSource.FightId &&
-            source.OwnTeam == oldSource.OwnTeam && source.RowPlayerIds.Length == 5 && source.RowPlayerIds.SequenceEqual(oldSource.RowPlayerIds))
+            source.OwnTeam == oldSource.OwnTeam && source.OwnPlayerIds.SequenceEqual(oldSource.OwnPlayerIds) && source.RowPlayerIds.Length == 5 && source.RowPlayerIds.SequenceEqual(oldSource.RowPlayerIds))
         {
             current = source;
             for (int i = 0; i < 5; i++)
@@ -545,8 +545,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     void SetOwnResults(IEnumerable<Rating> rows)
     {
         var players = rows.ToArray();
+        var view = (System.Windows.Data.ListCollectionView)System.Windows.Data.CollectionViewSource.GetDefaultView(OwnRatings);
+        if (view.CustomSort != null) view.CustomSort = null;
         OwnRatings.Clear();
         foreach (var player in players.GroupBy(r => r.PlayerId == "" ? r.QueriedName : r.PlayerId).Select(g => g.First())) OwnRatings.Add(player);
+        UpdateChains();
         Changed(nameof(OwnRatingsEmpty));
         (OwnDeserterLabel, OwnDeserterDetails) = DeserterStats.Team(players);
         ownAverage = TeamAverage.Calculate(players, true);
@@ -1521,11 +1524,37 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "overview.png"));
         var originalSource = current;
         var originalRows = Ratings.ToArray();
-        current = new SourceContext { Kind = "log", FightId = "chains", RowPlayerIds = ["1","2","3","4","5"] };
+        var originalOwn = OwnRatings.ToArray();
+        current = new SourceContext { Kind = "log", FightId = "chains", OwnPlayerIds=["6","7","8","9","10"], RowPlayerIds = ["1","2","3","4","5"] };
         historyKey = HistoryKey(current);
-        history = JsonSerializer.Deserialize<JsonElement>("""{"links":[{"ids":["1","3","4"],"score":85,"count":25},{"ids":["2","5"],"score":72,"count":7}]}""");
+        history = JsonSerializer.Deserialize<JsonElement>("""{"own":{"links":[{"ids":["6","8","10"],"score":78,"count":9}]},"links":[{"ids":["1","3","4"],"score":85,"count":25},{"ids":["2","5"],"score":72,"count":7}]}""");
+        SetOwnResults(current.OwnPlayerIds.Select(id => new Rating { PlayerId=id, MatchedName="Ally " + id, MatchType="local roster ID", Status="current_elo", Elo=1810 }));
         SetResults(current.RowPlayerIds.Select(id => new Rating { PlayerId=id, MatchedName="Player " + id, MatchType="local roster ID", Status="current_elo", Elo=1800 }));
         await SettleLayout();
+        if (ownChains.Count != 1 || OwnChainCanvas.Children.Count != 2 || OwnRatings[2].QueueScore != 78 ||
+            !OwnPlayersList.Items.Cast<Rating>().Select(r=>r.PlayerId).SequenceEqual(new[]{"6","8","10","7","9"}) ||
+            !OwnRatings.Select(r=>r.PlayerId).SequenceEqual(current.OwnPlayerIds))
+            throw new InvalidOperationException("Own team chain or slot order failed.");
+        var groupSource = new SourceContext { OwnTeam="Alpha", FightId="1234", OwnPlayerIds=current.OwnPlayerIds, RowPlayerIds=current.RowPlayerIds,
+            OwnNames=OwnRatings.Select(r=>r.Player).ToArray(), Names=Ratings.Select(r=>r.Player).ToArray() };
+        object DemoSide(string[] ids) => new { total=5, failed=Array.Empty<string>(), coverage=ids.ToDictionary(id=>id,_=>5),
+            links=new[]{new { ids=ids.Take(2), count=4, score=80 }}, groups=Array.Empty<object>(),
+            pairs=new[]{new { ids=ids.Take(2), games=new[]{"101","102","103","104"}, opposed=0 }} };
+        var demo = JsonSerializer.SerializeToElement(new { own=DemoSide(current.OwnPlayerIds), total=0, links=Array.Empty<object>(),
+            failed=current.RowPlayerIds, coverage=current.RowPlayerIds.ToDictionary(id=>id,_=>0), groups=Array.Empty<object>(), pairs=Array.Empty<object>() });
+        var teamWindow = TogetherWindow(demo, groupSource);
+        teamWindow.ShowActivated=false;
+        teamWindow.Show();
+        await SettleLayout();
+        var sidePanel = (StackPanel)((ScrollViewer)teamWindow.Content).Content;
+        var teamTabs = (WrapPanel)sidePanel.Children[0];
+        RenderVisual((FrameworkElement)teamWindow.Content, Path.Combine(directory, "own-together.png"));
+        var sideBody=(StackPanel)sidePanel.Children[1];
+        var ownContent=sideBody.Children[0];
+        ((Button)teamTabs.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (sideBody.Children[0]==ownContent) throw new InvalidOperationException("Team report did not switch.");
+        teamWindow.Close();
+        report["own_queue_chains_checked"] = true;
         if (chains.Count != 2 || ChainCanvas.Children.Count != 3 || Ratings[2].QueueScore != 85)
             throw new InvalidOperationException("Group chains did not span the correct rows.");
         if (!PlayersTable.Items.Cast<Rating>().Select(r => r.PlayerId).SequenceEqual(new[]{"1","3","4","2","5"}) ||
@@ -1551,6 +1580,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             throw new InvalidOperationException("Chain survived removal of its partner.");
         ClearHistory();
         current = originalSource;
+        SetOwnResults(originalOwn);
         SetResults(originalRows);
         report["queue_chains_checked"] = true;
         if (Environment.GetEnvironmentVariable("BROKEN_ARROW_PAIR_TEST_FILE") is string fixture)
@@ -1570,7 +1600,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.7") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.8") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());

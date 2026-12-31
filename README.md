@@ -4,6 +4,10 @@ A Windows companion for comparing Broken Arrow teams from game logs and screensh
 
 [![Windows CI and build](https://github.com/yaus/broken-arrow-match-intel/actions/workflows/windows.yml/badge.svg)](https://github.com/yaus/broken-arrow-match-intel/actions/workflows/windows.yml)
 
+## Played together
+
+Load a complete game-log roster, enable community APIs and choose **Played together**. Switch between your team and the enemy team to compare up to 30 previous reports per player. Chain links group likely teammates on each side independently. A shared history cannot confirm a party. Automatic group checks require fresh consent in 3.3.8 because the request now includes your team.
+
 ## Privacy and API activity
 
 In **Settings**, enable **Offline mode** to block all app API requests and web links. It also turns off automatic lookup, community APIs and automatic group checks. Returning online leaves those permissions off. Local OCR, logs, saved history and previously verified ratings remain available. Wait for a lookup to finish or stop it before switching modes.
@@ -26,7 +30,7 @@ CI compiles the desktop app, tests the Python engine, regenerates icons and runs
 - **Game log** loads a complete roster using game IDs. The last deck name before loading can suggest your faction. Check the suggestion before using it.
 - **Lobby screenshot** lets you select player names and review OCR results before searching. Clipboard images require approval before processing.
 - **Elo gap** compares two full teams with compatible ratings. Select both factions to include a community statistics adjustment.
-- **Played together** compares earlier matches. Chain links mark opponents who may have queued together. Scores are heuristics and cannot establish party membership.
+- **Played together** compares earlier matches. Chain links mark players on either team who may have queued together. Scores are heuristics and cannot establish party membership.
 - **Online lookup** is manual by default. Use **Look up players**, **Refresh**, or press Enter after editing a player. Enabling automatic lookup authorizes background requests for new rosters, match endings and OCR results until switched off. Enabling community APIs separately allows those providers to receive lookup data.
 - **Settings** includes nine interface languages, independent OCR language selection, opt-in monitoring and color schemes.
 

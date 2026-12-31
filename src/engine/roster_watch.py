@@ -39,7 +39,7 @@ class Roster:
     @property
     def key(self):
         return (str(self.path), self.fight_id or self.timestamp, self.own_id,
-                tuple(sorted((p['id'], p['team']) for p in self.enemies)))
+                tuple(sorted((p['id'], p['team']) for p in (*self.enemies, *self.allies))))
 
     def data(self):
         names = [p['name'] for p in self.enemies]

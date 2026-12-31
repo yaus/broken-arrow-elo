@@ -7,7 +7,7 @@ from freshness import event_timestamp
 import search_control
 
 
-def infer_links(histories, pairs, reports, coverage, conflicts, before):
+def infer_links(histories, pairs, reports, coverage, conflicts, before, fight_id):
     """Two states per player: teamed with the other ID or apart.
 
     Infer a possible shared queue at the selected roster timestamp. Incomplete
@@ -22,7 +22,8 @@ def infer_links(histories, pairs, reports, coverage, conflicts, before):
             end = row['data'].get('EndTime')
             if type(end) in (int, float) and 0 < end < before:
                 key = str(row.get('matchId', ''))
-                timeline[key] = end
+                if key != str(fight_id):
+                    timeline[key] = end
         sequences[pid] = [k if k in coverage[pid] and k not in conflicts else None
                           for k in sorted(timeline, key=timeline.get)]
 
@@ -113,7 +114,7 @@ def compare(histories, fight_id, before):
                 (together if teams[a] == teams[b] else opposed).append(key)
         if together or opposed:
             pairs.append(dict(ids=[a, b], games=together, opposed=len(opposed)))
-    links = infer_links(histories, pairs, reports, coverage, conflicts, before)
+    links = infer_links(histories, pairs, reports, coverage, conflicts, before, fight_id)
     return dict(links=links, pairs=sorted(pairs, key=lambda p: -len(p['games'])),
                 groups=[dict(ids=k, games=v) for k, v in sorted(groups.items(), key=lambda p: -len(p[0]))],
                 coverage={pid: len(ids - conflicts) for pid, ids in coverage.items()}, total=len(keys))
@@ -126,6 +127,14 @@ def check(data):
             or not all(pid.isdecimal() and int(pid) > 0 for pid in ids)
             or not before or not math.isfinite(before) or not str(data.get('fight_id', '')).isdecimal()):
         raise core.ToolError('Load a complete game log first.')
+    allies = data.get('own_players', [])
+    own = [str(p['id']) for p in allies]
+    if own and (len(own) != 5 or len(set(ids + own)) != 10
+                or not all(pid.isdecimal() and int(pid) > 0 for pid in own)
+                or str(data.get('own_id')) not in own
+                or any(p.get('team') != data.get('own_team') for p in allies)
+                or any(p.get('team') == data.get('own_team') for p in data['row_players'])):
+        raise core.ToolError('Conflicting team IDs. Reload the game log.')
     control = search_control.current()
     def fetch(pid):
         with search_control.bind(control):
@@ -138,8 +147,16 @@ def check(data):
                 return reply['matches']
             return None
     with ThreadPoolExecutor(max_workers=3) as pool:
-        records = dict(zip(ids, pool.map(fetch, ids)))
+        players = [pid for pair in zip(ids, own) for pid in pair] if own else ids
+        records = dict(zip(players, pool.map(fetch, players)))
     search_control.checkpoint()
-    result = compare({pid: rows or [] for pid, rows in records.items()}, data['fight_id'], before)
-    result['failed'] = [pid for pid, rows in records.items() if rows is None]
+
+    def side(roster):
+        result = compare({pid: records[pid] or [] for pid in roster}, data['fight_id'], before)
+        result['failed'] = [pid for pid in roster if records[pid] is None]
+        return result
+
+    result = side(ids)
+    if own:
+        result['own'] = side(own)
     return result

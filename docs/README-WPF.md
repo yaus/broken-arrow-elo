@@ -97,13 +97,13 @@ The center Elo gap card shows both Elo-only estimates (enemy on the left, your t
 
 ## Current-match queue estimates in 3.1.6
 
-Turn on **Settings → Automatic updates → Estimate who queued together this match** to check the enemy roster during a game-log lookup. This is off by default. **Played together** also runs the check on demand. Results are reused for the same match and roster. Chain-link icons between neighboring avatars identify possible groups. A trio has two links, and a group of four has three. Group members appear next to each other on the dashboard. Review retains the original game-log order.
+Turn on **Settings → Automatic updates → Estimate who queued together this match** to check both rosters during a game-log lookup. Upgrading to 3.3.8 resets this permission because both teams’ IDs are now included. This is off by default. **Played together** also runs the check on demand. Results are reused for the same match and roster. Chain-link icons between neighboring avatars identify possible groups. A trio has two links, and a group of four has three. Group members appear next to each other on the dashboard. Review retains the original game-log order.
 
 The app uses earlier game IDs only. Each member must have played on the same side in the same most recent available game within 90 minutes before this roster, with at least three shared games in total. For each member a two-state Markov model counts how often a shared game is followed by another shared game. The score is 100 times the lowest member estimate, using (repeat transitions + 1) / (opportunities + 2). A group needs a score of 60 or more, two repeat transitions per player and direct links between all members. These are heuristic thresholds. The score cannot establish party membership. Incomplete history can hide likely groups.
 
 ## Played together in 3.1.5
 
-Load **Game log** and choose **Played together**. The app checks up to 30 public BATrace reports per opponent from the original five game IDs. It excludes the current match, later games, incomplete 5v5 rosters and conflicting reports. Each match counts once. Shared lineups list the exact subset of three or more current opponents on one side. Pair totals include larger lineups. Hover over a row for the player IDs and same-side match IDs. Missing history limits coverage. A shared side cannot verify a party.
+Load **Game log** and choose **Played together**. The app checks up to 30 public BATrace reports per player from both teams using the original game IDs. It excludes the current match, later games, incomplete 5v5 rosters and conflicting reports. Each match counts once. Shared lineups list the exact subset of three or more current players on one side. Pair totals include larger lineups. Hover over a row for the player IDs and same-side match IDs. Missing history limits coverage. A shared side cannot verify a party.
 
 ## Interface language in 3.1.8
 

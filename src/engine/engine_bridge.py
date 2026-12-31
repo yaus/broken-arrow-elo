@@ -59,6 +59,8 @@ class Engine:
                 'map_name': data.get('map_name', ''),
                 'battle_deck': data.get('battle_deck', ''), 'deck_faction': data.get('deck_faction', ''),
                 'own_screenshot_elos': data.get('own_screenshot_elos', []),
+                'own_player_ids': [str(p['id']) for p in data.get('own_players', [])],
+                'own_names': [p['name'] for p in data.get('own_players', [])],
                 'row_player_ids': [str(p['id']) for p in data.get('row_players', [])],
                 'unreadable_player_ids': data.get('unreadable_player_ids', []),
                 'match_state': data.get('match_state', ''), 'match_state_reason': data.get('match_state_reason', ''),

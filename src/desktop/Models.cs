@@ -51,13 +51,14 @@ public class Settings : Notify
     internal void PrepareConsent(Func<string, bool> confirm)
     {
         // Older settings recorded preferences without a per-feature decision.
-        if (ConsentVersion != 1)
+        if (ConsentVersion is not (1 or 2))
         {
             saveHistory = overlayEnabled = thirdPartyApis = autoTogether = false;
             logs = screenshots = clipboard = automatic = false;
             gameOnly = true;
-            ConsentVersion = 1;
         }
+        if (ConsentVersion != 2) autoTogether = false; // Both rosters are now queried.
+        ConsentVersion = 2;
         ConfirmRisk = confirm;
     }
 
@@ -165,6 +166,8 @@ public class SourceContext
     public string DeckFaction { get; set; } = "";
     public string MapName { get; set; } = "";
     public int?[] OwnScreenshotElos { get; set; } = [];
+    public string[] OwnPlayerIds { get; set; } = [];
+    public string[] OwnNames { get; set; } = [];
     public string[] RowPlayerIds { get; set; } = [];
     public string[] UnreadablePlayerIds { get; set; } = [];
     public string MatchState { get; set; } = "";

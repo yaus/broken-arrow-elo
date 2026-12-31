@@ -89,6 +89,9 @@ public partial class MainWindow
         offline.Offline=false;
         if (offline.ThirdPartyApis || offline.AutoAfterOcr || offline.AutoTogether)
             throw new InvalidOperationException("Offline permissions restored unexpectedly.");
+        var oldPermissions = new Settings { ConsentVersion=1, AutoTogether=true, ThirdPartyApis=true };
+        oldPermissions.PrepareConsent(_=>false);
+        if (oldPermissions.AutoTogether || !oldPermissions.ThirdPartyApis) throw new InvalidOperationException("Team permission migration failed.");
         report["consent_checked"] = true;
         var promptsByLanguage = new HashSet<string>();
         var ocr = Preferences.OcrLanguage;
