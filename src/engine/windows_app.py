@@ -98,13 +98,12 @@ def query_players(names: list[str], players: dict, log: str, progress,
             search_control.checkpoint()
             if not hasattr(local, 'lookup'):
                 local.lookup = core.Lookup()
-            if hasattr(local.lookup, 'ranked_winrate'):
+            if hasattr(local.lookup, 'personal_stats'):
                 for row in rows:
                     if row.player_id and (row.match_type == 'local roster ID' or row.match_confidence == 99 or
                             (lobby and (row.ai_suggested or row.match_type == 'exact') and row.level_match != 'mismatch')):
                         try:
-                            if not hasattr(local.lookup, 'personal_stats') or not local.lookup.personal_stats(row):
-                                local.lookup.ranked_winrate(row)
+                            local.lookup.personal_stats(row)
                         except search_control.SearchCancelled:
                             raise
                         except Exception as exc:

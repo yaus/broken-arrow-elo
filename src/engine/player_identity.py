@@ -57,7 +57,7 @@ class IdentityCache:
     def remember(self, row):
         pid, sid = str(row.get('player_id')), str(row.get('steam_id'))
         elo = row.get('elo')
-        if (row.get('status') != 'current_elo' or row.get('provider') not in ('BattleGroup', 'BArmory')
+        if (row.get('status') != 'current_elo' or row.get('provider') != 'BattleGroup'
                 or not self.valid(pid, sid) or type(elo) not in (float, int) or not 0 <= elo < math.inf):
             return
         try:

@@ -60,7 +60,7 @@ Close the WPF app before rebuilding. Output is `dist/BrokenArrowEloWpf`. The old
 
 ## Rating sources
 
-The game log identifies players by game ID. Where a Steam identity is available, the app checks the game and Steam IDs before using BattleGroup profile data. The app can also use BArmory profiles, BATrace name and ID searches, and previously verified local ID pairs. The personal statistics lookup can supply ranked results for verified identities. A provider may omit leave counts or the time of its last update. The details popup identifies the data source.
+The game log identifies players by game ID. Where a Steam identity is available, the app checks the game and Steam IDs before using BattleGroup profile data. The app can also use BATrace name and ID searches, and previously verified local ID pairs. The personal statistics lookup can supply ranked results for verified identities. A provider may omit leave counts or the time of its last update. The details popup identifies the data source.
 
 When a live profile is unavailable, the app can look through up to 30 recent BATrace match records for a usable ranked rating. This match count is independent of the map statistic. The app does not substitute an individual player's overall win rate for the map rate. Provider errors and unavailable fields are shown separately.
 

@@ -25,7 +25,6 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
-import uuid
 import webbrowser
 
 from PIL import Image, ImageFilter, ImageOps, ImageTk
@@ -36,15 +35,17 @@ ROOT = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) el
 APP_ID = '1604270'
 ROW_TOPS = (330, 493, 655, 818, 980)
 USER_AGENT = 'Mozilla/5.0'
-BARMORY_CLIENT_VERSION = '1.2.1-4'
-_BARMORY_VERSION_LOCK = threading.Lock()
 
 
 class ToolError(Exception):
     pass
 
 
-class ProviderUpgradeRequired(ToolError):
+class MissingRating(ToolError):
+    pass
+
+
+class NoRankedGames(ToolError):
     pass
 
 
@@ -538,13 +539,6 @@ class HttpClient:
                     except (ValueError, UnicodeError) as exc:
                         raise ToolError(host + ' returned a non-JSON response; it may require browser verification.') from exc
             except urllib.error.HTTPError as exc:
-                if exc.code == 403 and host in ('barmory.net', 'www.barmory.net'):
-                    raise ToolError('BArmory denied access (HTTP 403 for '
-                                    + urllib.parse.urlsplit(url).path
-                                    + '). Current Elo and deserter statistics are unavailable. '
-                                    'Historical match ratings may still be available from BATrace.') from exc
-                if exc.code == 426 and host in ('barmory.net', 'www.barmory.net'):
-                    raise ProviderUpgradeRequired('BArmory requires an updated API client (HTTP 426).') from exc
                 if exc.code == 429:
                     retry = exc.headers.get('Retry-After', '5')
                     try:
@@ -629,12 +623,6 @@ class Result:
     match_elo_after: float | None = None
 
 
-def displayed_level(raw_level) -> int | None:
-    value = number(raw_level)
-    # BArmory's own commander and leaderboard clients display lvl/level + 1.
-    return min(100, int(value) + 1) if value is not None and value.is_integer() and 0 <= value < 999 else None
-
-
 def compare_level(result: Result, screenshot_level: int | None, confirmed_id: bool = False) -> Result:
     result.screenshot_level = screenshot_level
     if screenshot_level is None:
@@ -655,53 +643,10 @@ def compare_level(result: Result, screenshot_level: int | None, confirmed_id: bo
     return result
 
 
-def _public_barmory_text(url):
-    search_control.checkpoint()
-    allowed = ('barmory.net', 'www.barmory.net')
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != 'https' or parsed.hostname not in allowed:
-        raise ToolError('Invalid BArmory client metadata URL.')
-    try:
-        request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT, 'Accept': 'text/html,application/javascript'})
-        with urllib.request.urlopen(request, timeout=20) as response:
-            if urllib.parse.urlsplit(response.geturl()).hostname not in allowed:
-                raise ToolError('Unexpected BArmory client metadata redirect.')
-            raw = response.read(4_000_001)
-            search_control.checkpoint()
-            if len(raw) > 4_000_000:
-                raise ToolError('BArmory client metadata is too large.')
-            return raw.decode('utf-8', errors='replace')
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise ToolError('Could not read the current public BArmory client version.') from exc
-
-
-def refresh_barmory_version(rejected_version):
-    """Read version metadata from the official public client; never execute it."""
-    global BARMORY_CLIENT_VERSION
-    with _BARMORY_VERSION_LOCK:
-        if BARMORY_CLIENT_VERSION != rejected_version:
-            return BARMORY_CLIENT_VERSION
-        html = _public_barmory_text('https://www.barmory.net/')
-        entry = re.search(r'src=[\"\x27](/assets/index-[A-Za-z0-9_-]+\.js)[\"\x27]', html)
-        if not entry:
-            raise ToolError('BArmory requires an update; the current client entry could not be located.')
-        client = _public_barmory_text('https://www.barmory.net' + entry[1])
-        config = re.search(r'[\"\x27]\./(Server-[A-Za-z0-9_-]+\.js)[\"\x27]', client)
-        if config:
-            client = _public_barmory_text('https://www.barmory.net/assets/' + config[1])
-        version = re.search(r'X-Barmory-Version[`\"\x27]\s*,\s*[\w$]+\s*=\s*[`\"\x27](\d+\.\d+\.\d+-\d+)[`\"\x27]', client)
-        if not version or version[1] == rejected_version:
-            raise ToolError('BArmory requires an update; no newer supported public client version was found.')
-        BARMORY_CLIENT_VERSION = version[1]
-        return BARMORY_CLIENT_VERSION
-
-
 class Lookup:
-    """BATrace discovers names; BArmory supplies current ratings when available."""
+    """BATrace discovers identities and history. BattleGroup supplies profile ratings."""
     def __init__(self, http: HttpClient | None = None):
         self.http = http or HttpClient()
-        self.barmory_headers = None
-        self.barmory_unavailable = ''
         self.cache: dict[str, Result] = {}
         self.identities = None
         self.batrace_host = BATRACE_HOSTS[0]
@@ -723,7 +668,7 @@ class Lookup:
         sid = result.steam_id
         if not re.fullmatch(r'765\d{14}', sid or ''):
             return False
-        if result.provider not in ('BattleGroup', 'BArmory') and (
+        if result.provider != 'BattleGroup' and (
                 self.identities is None or self.identities.get(result.player_id) != sid):
             return False
         try:
@@ -759,44 +704,6 @@ class Lookup:
                 ' All games accounted for by wins and losses.' if 'leavesCount' not in ranked else '')
         return wins is not None and leaves is not None
 
-    def ranked_winrate(self, result: Result):
-        # The requested metric is BArmory-only, across all maps, over 30 days.
-        # Never reinterpret BATrace's last N games or lifetime totals as that period.
-        result.winrate_source = 'BArmory'
-        result.winrate_days = 30
-        result.winrate_wins = result.winrate_losses = None
-        try:
-            self.start_barmory()
-        except ToolError as exc:
-            result.winrate_note = '30-day ranked win rate unavailable from BArmory: ' + str(exc)
-            if result.ranked_leaves is None:
-                result.deserter_note = 'BArmory deserter history unavailable: ' + str(exc)
-            return
-        if result.provider == 'BattleGroup':
-            try:
-                profile, stats = self.barmory(result.steam_id)
-                if str(profile['id']) != result.player_id:
-                    raise ToolError('BArmory returned a different player ID.')
-                self.read_deserter_counts(result, stats)
-            except ToolError as exc:
-                result.deserter_note = 'BArmory deserter history unavailable: ' + str(exc)
-        result.winrate_note = ('BArmory session available, but a supported date-bounded history source has not been verified. '
-                               'The known statistics endpoint supplies lifetime counters, not 30-day results. '
-                               'No lifetime or third-party rate is substituted.')
-
-    @staticmethod
-    def read_deserter_counts(result: Result, stats: dict):
-        lobbies = stats.get('statisticByLobbyType')
-        ranked = lobbies.get('Rating') if isinstance(lobbies, dict) else None
-        if isinstance(ranked, dict):
-            games = number(ranked.get('fightsCount'))
-            leaves = number(ranked.get('leavesCount'))
-            if (games is not None and leaves is not None and games.is_integer()
-                    and leaves.is_integer() and 0 <= leaves <= games and games > 0):
-                result.ranked_games, result.ranked_leaves = int(games), int(leaves)
-                return
-        result.deserter_note = 'BArmory did not supply valid ranked game and leave counts.'
-
     def battlegroup(self, player_id: str, steam_id: str) -> Result:
         url = 'https://battlegroup.website/cgi-bin/api.py/players/search?' + urllib.parse.urlencode({'steam_id': steam_id})
         data = self.http.get(url)
@@ -807,7 +714,11 @@ class Lookup:
                 or str(user.get('id')) != player_id or str(user.get('steamId')) != steam_id):
             raise ToolError('BattleGroup returned mismatched player IDs.')
         games, elo, level = number(user.get('ratedGames')), number(user.get('rating')), number(user.get('level'))
-        if games is None or not games.is_integer() or games <= 0 or elo is None:
+        if games == 0:
+            raise NoRankedGames('BattleGroup reports no ranked games.')
+        if games is not None and games.is_integer() and games > 0 and elo is None:
+            raise MissingRating('BattleGroup reports ranked games without a rating.')
+        if games is None or not games.is_integer() or games < 0:
             raise ToolError('BattleGroup supplies no verified ranked rating/history.')
         if not isinstance(user.get('name'), str) or not user['name'].strip():
             raise ToolError('BattleGroup returned an invalid player name.')
@@ -818,62 +729,12 @@ class Lookup:
                       profile_url='https://battlegroup.website/en/player/?id=' + steam_id,
                       note='Rating from the BattleGroup public JSON API. Provider snapshot time is not supplied; the rating may be cached. Ranked leave counts are not supplied.')
 
-    def start_barmory(self):
-        if self.barmory_unavailable:
-            raise ToolError(self.barmory_unavailable)
-        if self.barmory_headers is None:
-            self.barmory_headers = {'X-Barmory-ID': str(uuid.uuid4()), 'X-Barmory-Version': BARMORY_CLIENT_VERSION,
-                                    'X-Type': 'BEZ'}
-            try:
-                try:
-                    pulse = self.http.get('https://barmory.net/pulse', self.barmory_headers, {})
-                except ProviderUpgradeRequired:
-                    self.barmory_headers['X-Barmory-Version'] = refresh_barmory_version(self.barmory_headers['X-Barmory-Version'])
-                    pulse = self.http.get('https://barmory.net/pulse', self.barmory_headers, {})
-                if not isinstance(pulse, dict) or not pulse.get('token'):
-                    raise ToolError('BArmory returned no public session token.')
-                self.barmory_headers['X-Barmory-Attest'] = pulse['token']
-                self.barmory_headers['X-Type'] = 'stb'
-            except ToolError as exc:
-                self.barmory_unavailable = str(exc)
-                raise
-
-    def barmory(self, steam_id: str) -> tuple[dict, dict]:
-        self.start_barmory()
-        base = 'https://barmory.net/stb/commander/' + urllib.parse.quote(steam_id, safe='')
-        profile = self.http.get(base + '/steam', self.barmory_headers)
-        if not isinstance(profile, dict) or 'id' not in profile or str(profile.get('steamId')) != steam_id:
-            raise ToolError('BArmory returned an unexpected player profile.')
-        try:
-            stats = self.http.get(base + '/stats', self.barmory_headers)
-        except ToolError:
-            # The ranked match count in the profile independently proves history.
-            if (number(profile.get('rtgms')) or 0) <= 0:
-                raise
-            stats = {}
-        if not isinstance(stats, dict):
-            raise ToolError('BArmory returned an unexpected statistics response.')
-        return profile, stats
-
     def lookup_id(self, name: str, player_id: str, log_path: str = '', screenshot_level: int | None = None) -> list[Result]:
         player = {'id': player_id, 'name': name}
         cached_steam = self.identities.get(player_id) if self.identities is not None else ''
-        try:
-            if cached_steam:
-                player['steam_id'] = cached_steam
-            else:
-                self.start_barmory()
-                profile = self.http.get('https://barmory.net/stb/commander/'
-                                        + urllib.parse.quote(player_id, safe='') + '/stb', self.barmory_headers)
-                if not isinstance(profile, dict) or str(profile.get('id')) != player_id:
-                    raise ToolError('BArmory returned a mismatched game player ID.')
-                if not re.fullmatch(r'765\d{14}', str(profile.get('steamId') or '')):
-                    raise ToolError('BArmory returned no valid Steam identity.')
-                player['steam_id'] = profile.get('steamId')
-                if self.identities is not None:
-                    self.identities.put(player_id, player['steam_id'])
-        except ToolError as exc:
-            player['provider_error'] = str(exc)  # Preserve the actual cause in fallback details.
+        if cached_steam:
+            player['steam_id'] = cached_steam
+        else:
             # The search endpoint accepts exact game IDs as well as names. Use
             # only an exact numeric-ID hit; the profile provider validates the
             # resulting Steam/game-ID pair before it enters the identity cache.
@@ -884,7 +745,7 @@ class Lookup:
                 if len(exact) == 1:
                     player['steam_id'] = exact[0]['steam_id']
             except ToolError as search_error:
-                player['provider_error'] += ' Identity search: ' + str(search_error)
+                player['provider_error'] = 'Identity search: ' + str(search_error)
         # A timeout for a previous player must not disable an exact roster lookup.
         # HTTP rate-limit cooldowns are still enforced by HttpClient.
         self.battlegroup_connection_error = ''
@@ -939,7 +800,7 @@ class Lookup:
         steam_id = str(player.get('steam_id') or '')
         result = Result('', matched_name=player['name'], player_id=player_id,
                         steam_id=steam_id, retrieved_at=utc_now())
-        barmory_error = ''
+        empty_status = 'lookup_failed'
         battlegroup_error = ''
         if re.fullmatch(r'765\d{14}', steam_id):
             try:
@@ -951,42 +812,15 @@ class Lookup:
                 self.cache[player_id] = Result(**asdict(alternate))
                 return alternate
             except ToolError as exc:
+                if isinstance(exc, NoRankedGames):
+                    empty_status = 'no_recorded_history'
+                elif isinstance(exc, MissingRating):
+                    empty_status = 'rating_unavailable'
                 battlegroup_error = str(exc)
                 if isinstance(exc, ProviderConnectionError):
                     self.battlegroup_connection_error = battlegroup_error
-            try:
-                profile, stats = self.barmory(steam_id)
-                if str(profile['id']) != player_id:
-                    raise ToolError('Provider player IDs do not agree.')
-                ranked = number(profile.get('rtgms')) or 0
-                lobby_stats = stats.get('statisticByLobbyType') or {}
-                if not isinstance(lobby_stats, dict):
-                    raise ToolError('BArmory returned malformed match counts.')
-                fights = sum(number(value.get('fightsCount')) or 0
-                             for value in lobby_stats.values()
-                             if isinstance(value, dict))
-                if ranked > 0 or fights > 0:
-                    result.matched_name = str(profile.get('name') or player['name'])
-                    result.elo = number(profile.get('rt'))
-                    result.tracker_level = displayed_level(profile.get('lvl', stats.get('level')))
-                    result.status = 'current_elo' if result.elo is not None else 'rating_unavailable'
-                    result.history_evidence = (f'{int(ranked)} ranked games' if ranked > 0
-                                               else f'{int(fights)} recorded games')
-                    result.provider = 'BArmory'
-                    result.profile_url = 'https://www.barmory.net/commander/' + steam_id
-                    result.data_timestamp = str(stats.get('updateDate') or '')
-                    if self.identities is not None:
-                        self.identities.put(player_id, steam_id)
-                    # Use the same lobby for numerator and denominator. Missing
-                    # leavesCount is unknown, not a zero-desertion record.
-                    self.read_deserter_counts(result, stats)
-                    self.cache[player_id] = Result(**asdict(result))
-                    return result
-                barmory_error = 'BArmory reports no recorded games.'
-            except ToolError as exc:
-                barmory_error = str(exc)
         else:
-            barmory_error = str(player.get('provider_error') or 'Candidate has no usable SteamID64.')
+            battlegroup_error = player.get('provider_error') or 'No verified Steam ID for this player.'
         # A concrete match is required for fallback; an old search rating alone is insufficient.
         try:
             data = self.batrace_request('/api/players/matches?'
@@ -995,9 +829,8 @@ class Lookup:
                 raise ToolError('BATrace match-history response changed.')
             matches = data['matches']
             if not matches:
-                result.status = ('no_recorded_history' if barmory_error == 'BArmory reports no recorded games.'
-                                 else 'lookup_failed')
-                result.note = barmory_error + ' BATrace has no recorded matches for this candidate.'
+                result.status = empty_status
+                result.note = 'BATrace has no recorded matches for this candidate.'
             else:
                 if not all(isinstance(m, dict) and isinstance(m.get('data'), dict) for m in matches):
                     raise ToolError('BATrace returned malformed match history.')
@@ -1029,12 +862,12 @@ class Lookup:
                 end_time = number(match.get('EndTime'))
                 if end_time and 0 < end_time < 32_503_680_000:
                     result.data_timestamp = datetime.fromtimestamp(end_time, timezone.utc).isoformat()
-                result.note = ('Current Elo unavailable: ' + barmory_error
+                result.note = ('Current Elo unavailable.'
                                + (' Showing latest recorded match rating.' if result.elo is not None
                                   else ' Recorded history exists but supplies no Elo.'))
         except ToolError as exc:
             result.status = 'lookup_failed'
-            result.note = 'BArmory: ' + barmory_error + ' BATrace: ' + str(exc)
+            result.note = 'BATrace: ' + str(exc)
         if battlegroup_error:
             result.note += ' BattleGroup profile lookup: ' + battlegroup_error
         self.cache[player_id] = Result(**asdict(result))

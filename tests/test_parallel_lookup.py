@@ -14,7 +14,7 @@ class ParallelLookupTests(unittest.TestCase):
         class Fake:
             def lookup_id(self, name, pid, log, level):
                 return [core.Result(name, player_id=pid, elo=2000, match_type='local roster ID')]
-            def ranked_winrate(self, row):
+            def personal_stats(self, row):
                 calls.append(row)
         control = search_control.SearchControl()
         with patch.object(core, 'Lookup', Fake), search_control.bind(control):
@@ -27,7 +27,7 @@ class ParallelLookupTests(unittest.TestCase):
         class FakeLookup:
             def lookup_id(self, name, pid, log, level):
                 return [core.Result(name, player_id=pid, elo=2100, status='current_elo', match_type='local roster ID')]
-            def ranked_winrate(self, row):
+            def personal_stats(self, row):
                 raise TimeoutError()
         with patch.object(core, 'Lookup', FakeLookup):
             row, = query_players(['One'], {}, '', lambda _: None, exact_players=[{'id': 1}])

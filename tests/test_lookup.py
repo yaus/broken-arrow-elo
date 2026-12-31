@@ -38,18 +38,20 @@ class FakeHttp:
 
 
 def provider(players=None, profile=None, stats=None, matches=None):
+    if profile is None:
+        profile = {'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'rating': 2100.5, 'ratedGames': 15}
     return app.Lookup(FakeHttp({
         '/search?': {'players': [PLAYER] if players is None else players, 'count': len(players) if players is not None else 1},
-        '/pulse': {'token': 'public-test-token'},
-        '/steam': profile if profile is not None else {'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'rt': 2100.5, 'rtgms': 15},
-        '/stats': stats if stats is not None else {'updateDate': '2026-10-28', 'statisticByLobbyType': {'Rating': {'fightsCount': 15}}},
+        'battlegroup.website': profile if isinstance(profile, Exception) else
+            {'found': True, 'steam_id': STEAM, 'user': profile},
+        '/statistic/personal/': stats if stats is not None else {'name': 'Same Name'},
         '/matches?': matches if matches is not None else {'matches': []},
     }))
 
 
 class LookupTests(unittest.TestCase):
     def test_slow_profile_does_not_extend_history_timeout(self):
-        for host, seconds in [('battlegroup.website',25), ('bot.batrace.top',8), ('barmory.net',20)]:
+        for host, seconds in [('battlegroup.website',25), ('bot.batrace.top',8), ('api.brokenarrowgame.tech',8)]:
             with patch('urllib.request.urlopen') as opening:
                 response = opening.return_value.__enter__.return_value
                 response.read.return_value = b'{}'
@@ -59,7 +61,6 @@ class LookupTests(unittest.TestCase):
 
     def test_missing_profile_id_uses_exact_identity_search(self):
         lookup = provider()
-        lookup.http.routes['/900001/stb'] = {'id': 900001}
         lookup.http.routes['battlegroup.website'] = {'found': True, 'steam_id': STEAM,
             'user': {**PLAYER, 'steamId': STEAM, 'rating': 2001, 'ratedGames': 20}}
         self.assertEqual(lookup.lookup_id('Name', '900001')[0].elo, 2001)
@@ -73,9 +74,8 @@ class LookupTests(unittest.TestCase):
                        status='current_elo', retrieved_at=app.utc_now(), ranked_leaves=3)
             path = folder / 'old.json'
             path.write_text(json.dumps({'results': [row]}))
-            lookup = provider()
+            lookup = provider(profile=app.ToolError('offline'))
             lookup.identities = IdentityCache(temp)
-            lookup.http.routes['/pulse'] = app.ToolError('offline')
             lookup.http.routes['/matches?'] = app.ToolError('offline')
             result, = lookup.lookup_id('Player', '900001')
             self.assertEqual((result.status, result.elo, result.retrieved_at, result.ranked_leaves),
@@ -89,7 +89,6 @@ class LookupTests(unittest.TestCase):
     def test_previous_timeout_does_not_skip_next_roster_profile(self):
         lookup = provider()
         lookup.battlegroup_connection_error = 'previous timeout'
-        lookup.http.routes['/900001/stb'] = {'id': 900001, 'steamId': STEAM}
         lookup.http.routes['battlegroup.website'] = {'found': True, 'steam_id': STEAM,
             'user': {**PLAYER, 'steamId': STEAM, 'rating': 2099, 'ratedGames': 55}}
         row, = lookup.lookup_id('Same Name', '900001')
@@ -115,12 +114,11 @@ class LookupTests(unittest.TestCase):
             self.assertEqual(app.correlate_roster(allies, screenshot, [folder])[1], {})
             self.assertEqual(len(app.correlate_roster(enemies, screenshot, [folder])[1]), 5)
 
-    def test_unknown_roster_id_resolves_through_exact_search_when_barmory_is_blocked(self):
+    def test_unknown_roster_id_resolves_through_exact_search(self):
         from player_identity import IdentityCache
         with tempfile.TemporaryDirectory() as temp:
             lookup = provider()
             lookup.identities = IdentityCache(temp)
-            lookup.http.routes['/pulse'] = app.ToolError('BArmory HTTP 403')
             lookup.http.routes['battlegroup.website'] = {'found': True, 'steam_id': STEAM,
                 'user': {'id': 900001, 'steamId': STEAM, 'name': 'Renamed Player', 'rating': 2300,
                          'level': 70, 'ratedGames': 500}}
@@ -132,7 +130,6 @@ class LookupTests(unittest.TestCase):
     def test_same_name_different_game_id_cannot_supply_roster_steam_identity(self):
         lookup = provider(players=[{**PLAYER, 'id': 999}], matches={'matches': [
             {'matchId': 5, 'data': {'EndTime': 2000, 'Data': {'900001': {'NewRating': 1600}}}}]})
-        lookup.http.routes['/pulse'] = app.ToolError('BArmory HTTP 403')
         row = lookup.lookup_id('Same Name', '900001')[0]
         self.assertEqual((row.status, row.elo), ('historical_fallback', 1600))
         self.assertFalse(any('battlegroup.website' in url for url in lookup.http.calls))
@@ -157,24 +154,14 @@ class LookupTests(unittest.TestCase):
         self.assertEqual(row.status, 'rating_unavailable')
         self.assertIsNone(row.elo)
 
-    def test_30_day_winrate_is_barmory_only_and_denial_does_not_use_batrace(self):
-        lookup = provider()
-        lookup.http.routes['/pulse'] = app.ToolError('BArmory denied access (HTTP 403 for /pulse).')
-        row = app.Result('Player', player_id='900001', map_wins=20, map_losses=10)
-        lookup.ranked_winrate(row)
-        self.assertEqual((row.winrate_source, row.winrate_days), ('BArmory', 30))
-        self.assertIsNone(row.winrate_wins)
-        self.assertIsNone(row.winrate_losses)
-        self.assertIn('HTTP 403', row.winrate_note)
-        self.assertTrue(all('barmory.net' in url for url in lookup.http.calls))
-
-    def test_lifetime_counters_are_not_relabelled_as_30_day_winrate(self):
-        lookup = provider(stats={'statisticByLobbyType': {'Rating': {'fightsCount': 200, 'winsCount': 100, 'losesCount': 100}}})
-        row = app.Result('Player', player_id='900001')
-        lookup.ranked_winrate(row)
-        self.assertIsNone(row.winrate_wins)
-        self.assertIn('lifetime', row.winrate_note)
-        self.assertIn('date-bounded', row.winrate_note)
+    def test_verified_profile_enrichment_only_uses_game_stats(self):
+        lookup = provider(stats={'name': 'Same Name', 'statisticByLobbyType': {
+            'Rating': {'fightsCount': 200, 'winsCount': 100, 'losesCount': 100}}})
+        row = lookup.lookup_id('Same Name','900001')[0]
+        self.assertTrue(lookup.personal_stats(row))
+        self.assertEqual((row.ranked_total,row.ranked_wins), (200,100))
+        self.assertEqual([urllib.parse.urlsplit(url).hostname for url in lookup.http.calls],
+                         ['bot.batrace.top','battlegroup.website','api.brokenarrowgame.tech'])
 
     def test_alternative_api_validates_both_ids_and_requires_ranked_history(self):
         payload = {'found': True, 'steam_id': STEAM, 'user': {'id': 900001, 'steamId': STEAM,
@@ -189,9 +176,9 @@ class LookupTests(unittest.TestCase):
             with self.subTest(field=field):
                 lookup = provider()
                 lookup.http.routes['battlegroup.website'] = {**payload, 'user': {**payload['user'], field: value}}
-                self.assertEqual(lookup.candidate(PLAYER).provider, 'BArmory')
+                self.assertIsNone(lookup.candidate(PLAYER).elo)
 
-    def test_cached_game_id_uses_alternative_without_barmory_or_name_search(self):
+    def test_cached_game_id_uses_battlegroup_without_name_search(self):
         from player_identity import IdentityCache
         with tempfile.TemporaryDirectory() as temp:
             lookup = provider()
@@ -203,80 +190,42 @@ class LookupTests(unittest.TestCase):
             self.assertEqual((row.provider, row.match_type, row.matched_name), ('BattleGroup', 'local roster ID', 'Renamed'))
             self.assertEqual(len(lookup.http.calls), 1)
 
-    def test_barmory_access_denied_is_explained_without_retry(self):
-        error = urllib.error.HTTPError('https://barmory.net/pulse', 403, 'Forbidden', {}, None)
-        try:
-            with patch.object(app.urllib.request, 'urlopen', side_effect=error) as open_request:
-                with self.assertRaisesRegex(app.ToolError, 'BArmory denied access.*HTTP 403'):
-                    app.HttpClient(delay=0).get('https://barmory.net/pulse', data={})
-                self.assertEqual(open_request.call_count, 1)
-        finally:
-            error.close()
-
     def test_access_denied_preserves_verified_historical_rating_without_deserter_counts(self):
         matches = {'matches': [{'matchId': 1, 'data': {'EndTime': 2000, 'Data': {'900001': {'NewRating': 1500}}}}]}
         lookup = provider(matches=matches)
-        lookup.http.routes['/pulse'] = app.ToolError('BArmory denied access (HTTP 403 for /pulse).')
+        lookup.http.routes['battlegroup.website'] = app.ToolError('BattleGroup HTTP 403')
         row = lookup.lookup_id('Same Name', '900001')[0]
         self.assertEqual((row.status, row.elo, row.match_type), ('historical_fallback', 1500, 'local roster ID'))
         self.assertIn('HTTP 403', row.note)
         self.assertIsNone(row.ranked_games)
         self.assertIsNone(row.ranked_leaves)
 
-    def test_ranked_deserter_counts_use_rating_lobby_and_survive_cache(self):
-        lookup = provider(stats={'statisticByLobbyType': {
+    def test_ranked_deserter_counts_use_game_rating_lobby(self):
+        lookup = provider(stats={'name':'Same Name','statisticByLobbyType': {
             'Rating': {'fightsCount': 666, 'leavesCount': 5},
             'Custom': {'fightsCount': 100, 'leavesCount': 40}}})
-        for row in [lookup.candidate(PLAYER), lookup.candidate(PLAYER)]:
-            self.assertEqual((row.ranked_games, row.ranked_leaves), (666, 5))
+        row = lookup.candidate(PLAYER)
+        lookup.personal_stats(row)
+        self.assertEqual((row.ranked_games,row.ranked_leaves), (666,5))
 
-    def test_missing_or_invalid_deserter_counts_remain_unknown(self):
-        for values in [{}, {'fightsCount': 20}, {'fightsCount': 0, 'leavesCount': 0},
-                       {'fightsCount': 5, 'leavesCount': 6}, {'fightsCount': 5, 'leavesCount': -1},
-                       {'fightsCount': 5, 'leavesCount': 1.5}, {'fightsCount': 5, 'leavesCount': False}]:
-            with self.subTest(values=values):
-                row = provider(stats={'statisticByLobbyType': {'Rating': values}}).candidate(PLAYER)
-                self.assertIsNone(row.ranked_games)
-                self.assertIsNone(row.ranked_leaves)
-        row = provider(stats={'statisticByLobbyType': {'Rating': {'fightsCount': 5, 'leavesCount': 0}}}).candidate(PLAYER)
-        self.assertEqual(row.ranked_leaves, 0)
+    def test_unknown_and_zero_deserter_counts_are_distinct(self):
+        for count in [None, -1, 1.5, 8, False, 0]:
+            values = {'fightsCount':5}
+            if count is not None:
+                values['leavesCount'] = count
+            lookup = provider(stats={'name':'Same Name','statisticByLobbyType':{'Rating':values}})
+            row = lookup.candidate(PLAYER)
+            lookup.personal_stats(row)
+            self.assertEqual(row.ranked_leaves,0 if type(count) is int and count == 0 else None)
 
-    def test_provider_version_upgrade_retries_public_session_once(self):
-        lookup = app.Lookup()
-        with patch.object(lookup.http, 'get', side_effect=[app.ProviderUpgradeRequired('HTTP 426'), {'token': 'test-token'}]) as get, \
-             patch.object(app, 'refresh_barmory_version', return_value='1.2.1-5') as refresh:
-            lookup.start_barmory()
-        self.assertEqual(get.call_count, 2)
-        refresh.assert_called_once()
-        self.assertEqual(lookup.barmory_headers['X-Barmory-Version'], '1.2.1-5')
-
-    def test_version_discovery_reads_official_client_metadata(self):
-        documents = ['<script src="/assets/index-test.js"></script>',
-                     'import{a}from"./Server-test.js";',
-                     'var header=`X-Barmory-Version`,version=`1.2.1-5`;']
-        with patch.object(app, 'BARMORY_CLIENT_VERSION', '1.2.1-4'), \
-             patch.object(app, '_public_barmory_text', side_effect=documents) as fetch:
-            self.assertEqual(app.refresh_barmory_version('1.2.1-4'), '1.2.1-5')
-        self.assertEqual(fetch.call_count, 3)
-        self.assertTrue(all(call.args[0].startswith('https://www.barmory.net/') for call in fetch.call_args_list))
-
-    def test_rejected_upgrade_does_not_retry_forever(self):
-        lookup = app.Lookup()
-        with patch.object(lookup.http, 'get', side_effect=app.ProviderUpgradeRequired('HTTP 426')) as get, \
-             patch.object(app, 'refresh_barmory_version', return_value='1.2.1-5'):
-            for _ in range(2):
-                with self.assertRaises(app.ToolError):
-                    lookup.start_barmory()
-        self.assertEqual(get.call_count, 2)
-
-    def test_exact_id_fallback_preserves_the_provider_failure_reason(self):
-        matches = {'matches': [{'matchId': 1, 'data': {'EndTime': 2000, 'Data': {'900001': {'NewRating': 1500}}}}]}
-        lookup = provider(matches=matches)
-        lookup.http.routes['/pulse'] = app.ToolError('BArmory client update required (HTTP 426).')
-        row = lookup.lookup_id('Same Name', '900001')[0]
-        self.assertEqual(row.status, 'historical_fallback')
-        self.assertIn('HTTP 426', row.note)
-        self.assertNotIn('has no usable SteamID64', row.note)
+    def test_profile_failure_uses_only_match_history(self):
+        matches = {'matches':[{'matchId':1,'data':{'EndTime':2000,'Data':{'900001':{'NewRating':1500}}}}]}
+        lookup = provider(matches=matches, profile=app.ToolError('HTTP 403'))
+        row = lookup.lookup_id('Same Name','900001')[0]
+        self.assertEqual(row.status,'historical_fallback')
+        self.assertIn('HTTP 403',row.note)
+        self.assertEqual([urllib.parse.urlsplit(url).hostname for url in lookup.http.calls],
+                         ['bot.batrace.top','battlegroup.website','bot.batrace.top'])
 
     def test_decorative_unicode_is_not_flattened_to_plain_letters_for_identity(self):
         for decorated, plain in [('Ⓐce', 'Ace'), ('Ａce', 'Ace'), ('𝔸ce', 'Ace'), ('①', '1')]:
@@ -311,7 +260,7 @@ class LookupTests(unittest.TestCase):
         self.assertEqual(rows[1].status, 'historical_fallback')
 
     def test_no_history_excluded_even_if_profile_has_rating(self):
-        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'rt': 1234, 'rtgms': 0},
+        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'rating': 1234, 'ratedGames': 0},
                           stats={'statisticByLobbyType': {}})
         row = lookup.lookup('Same Name')[0]
         self.assertEqual(row.status, 'no_recorded_history')
@@ -331,11 +280,11 @@ class LookupTests(unittest.TestCase):
         self.assertEqual(provider(players=[]).lookup('Name')[0].status, 'no_matches')
 
     def test_zero_rating_valid_with_history(self):
-        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'rt': 0, 'rtgms': 1})
+        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'rating': 0, 'ratedGames': 1})
         self.assertEqual(lookup.lookup('Same Name')[0].elo, 0)
 
     def test_missing_rating_with_confirmed_history(self):
-        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'rtgms': 1})
+        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'ratedGames': 1})
         self.assertEqual(lookup.lookup('Same Name')[0].status, 'rating_unavailable')
 
     def test_ranked_count_proves_history_if_statistics_unavailable(self):
@@ -343,10 +292,9 @@ class LookupTests(unittest.TestCase):
         self.assertEqual(row.status, 'current_elo')
         self.assertEqual(row.data_timestamp, '')
 
-    def test_custom_matches_qualify(self):
-        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'rt': 1200, 'rtgms': 0},
-                          stats={'statisticByLobbyType': {'Custom': {'fightsCount': 4}}})
-        self.assertEqual(lookup.lookup('Same Name')[0].history_evidence, '4 recorded games')
+    def test_custom_only_cannot_supply_profile_rating(self):
+        row = provider(profile={'id':900001,'steamId':STEAM,'rating':1200,'ratedGames':0}).lookup('Same Name')[0]
+        self.assertIsNone(row.elo)
 
     def test_mismatched_history_player_not_accepted(self):
         row = provider(profile=app.ToolError('blocked'), matches={'matches': [
@@ -547,27 +495,26 @@ class LookupTests(unittest.TestCase):
 
     def test_exact_game_id_bypasses_ambiguous_nickname_search(self):
         lookup = provider()
-        lookup.http.routes['/900001/stb'] = {'id': 900001, 'steamId': STEAM}
         row = lookup.lookup_id('Same Name', '900001')[0]
         self.assertEqual(row.elo, 2100.5)
         self.assertEqual(row.match_type, 'local roster ID')
-        self.assertFalse(any('bot.batrace.top/api/players/search?' in url for url in lookup.http.calls))
+        self.assertIn('q=900001', lookup.http.calls[0])
 
-    def test_screenshot_level_matches_zero_based_tracker_level(self):
-        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'lvl': 39, 'rt': 2100, 'rtgms': 15})
+    def test_screenshot_level_matches_battlegroup_level(self):
+        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'level': 40, 'rating': 2100, 'ratedGames': 15})
         row = lookup.lookup('Same Name', 40)[0]
         self.assertEqual((row.screenshot_level, row.tracker_level, row.level_match), (40, 40, 'match'))
 
     def test_unique_exact_name_and_level_gets_estimated_99_confidence(self):
-        row = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'lvl': 39,
-                                'rt': 2100, 'rtgms': 15}).lookup('Same Name', 40)[0]
+        row = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'level': 40,
+                                'rating': 2100, 'ratedGames': 15}).lookup('Same Name', 40)[0]
         self.assertEqual(row.match_confidence, 99)
         self.assertIn('not measured accuracy', row.confidence_basis)
 
     def test_name_only_or_nearby_level_does_not_get_99(self):
         for level in (None, 39, 42, 50):
             lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name',
-                                       'lvl': 39, 'rt': 2100, 'rtgms': 15})
+                                       'level': 40, 'rating': 2100, 'ratedGames': 15})
             self.assertIsNone(lookup.lookup('Same Name', level)[0].match_confidence)
 
     def test_duplicate_exact_name_and_level_remains_ambiguous(self):
@@ -589,20 +536,19 @@ class LookupTests(unittest.TestCase):
         self.assertTrue(all(r.match_confidence is None for r in rows))
 
     def test_truncated_search_prevents_99(self):
-        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'lvl': 39,
-                                  'rt': 2100, 'rtgms': 15})
+        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'level': 40,
+                                  'rating': 2100, 'ratedGames': 15})
         lookup.http.routes['/search?']['count'] = 25
         self.assertIsNone(lookup.lookup('Same Name', 40)[0].match_confidence)
 
     def test_approximate_name_is_not_upgraded_by_a_matching_level(self):
         row = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name extra',
-                                'lvl': 39, 'rt': 2100, 'rtgms': 15}).lookup('Same Name', 40)[0]
+                                'level': 40, 'rating': 2100, 'ratedGames': 15}).lookup('Same Name', 40)[0]
         self.assertEqual(row.match_type, 'approximate')
         self.assertIsNone(row.match_confidence)
 
     def test_level_mismatch_does_not_override_exact_roster_id(self):
-        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'lvl': 44, 'rt': 2100, 'rtgms': 15})
-        lookup.http.routes['/900001/stb'] = {'id': 900001, 'steamId': STEAM}
+        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'level': 45, 'rating': 2100, 'ratedGames': 15})
         row = lookup.lookup_id('Same Name', '900001', screenshot_level=40)[0]
         self.assertEqual(row.level_match, 'mismatch')
         self.assertEqual(row.match_type, 'local roster ID')
@@ -624,16 +570,14 @@ class LookupTests(unittest.TestCase):
         self.assertIsNone(row.tracker_level)
 
     def test_unreadable_screenshot_level_is_not_checked(self):
-        row = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'lvl': 39, 'rtgms': 15}).lookup('Same Name')[0]
+        row = provider(profile={'id': 900001, 'steamId': STEAM, 'name': 'Same Name', 'level': 40, 'ratedGames': 15}).lookup('Same Name')[0]
         self.assertEqual(row.level_match, 'not checked')
 
-    def test_display_level_conversion_caps_at_100(self):
-        self.assertEqual(app.displayed_level(0), 1)
-        self.assertEqual(app.displayed_level(99), 100)
-        self.assertEqual(app.displayed_level(100), 100)
-        self.assertEqual(app.displayed_level(150), 100)
-        self.assertIsNone(app.displayed_level(None))
-        self.assertIsNone(app.displayed_level(-1))
+    def test_battlegroup_level_bounds(self):
+        for level in (0, 1, 99, 100, 101, None, -1):
+            row = provider(profile={'id':900001,'steamId':STEAM,'name':'Same Name','level':level,
+                                    'rating':1800,'ratedGames':10}).candidate(PLAYER)
+            self.assertEqual(row.tracker_level,level if level in (1,99,100) else None)
 
     def test_level_ocr_is_strict_about_digits(self):
         self.assertEqual(app.parse_level('94'), 94)
@@ -673,12 +617,12 @@ class LookupTests(unittest.TestCase):
         self.assertTrue(all(r.level_match == 'match' for r in rows))
 
     def test_capped_maximum_level_matches_screenshot_100(self):
-        row = app.compare_level(app.Result('Player', tracker_level=app.displayed_level(100)), 100)
+        row = app.compare_level(app.Result('Player', tracker_level=100), 100)
         self.assertEqual(row.level_match, 'match')
 
     def test_truncated_name_search_uses_visible_prefix(self):
         lookup = provider(players=[{**PLAYER, 'name': 'Long Player Name'}],
-                          profile={'id': 900001, 'steamId': STEAM, 'name': 'Long Player Name', 'lvl': 39, 'rtgms': 15})
+                          profile={'id': 900001, 'steamId': STEAM, 'name': 'Long Player Name', 'level': 40, 'ratedGames': 15})
         row = lookup.lookup('Long Player…', 40)[0]
         from urllib.parse import parse_qs, urlsplit
         search_url = next(url for url in lookup.http.calls if '/search?' in url)
@@ -687,7 +631,7 @@ class LookupTests(unittest.TestCase):
         self.assertEqual(row.matched_name, 'Long Player Name')
 
     def test_ocr_alternative_can_resolve_a_simplified_chinese_name(self):
-        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': '北方高坚果', 'lvl': 71, 'rtgms': 15})
+        lookup = provider(profile={'id': 900001, 'steamId': STEAM, 'name': '北方高坚果', 'level': 72, 'rating': 2100, 'ratedGames': 15})
         with patch.object(lookup, 'search', side_effect=[([], ''), ([{**PLAYER, 'name': '北方高坚果'}], '')]) as search:
             row = lookup.lookup('北方高堅果', 72, ['北方高坚果'])[0]
         self.assertEqual(search.call_count, 2)

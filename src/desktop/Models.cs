@@ -217,7 +217,6 @@ public class Rating : Notify
     public int? WinrateWins { get; set; }
     public int? WinrateLosses { get; set; }
     public string WinrateNote { get; set; } = "";
-    public bool HasPeriodWinrate => WinrateSource == "BArmory" && WinrateDays == 30 && WinrateWins is >= 0 && WinrateLosses is >= 0 && (long)WinrateWins + WinrateLosses > 0;
     public bool HasDeserterStats => RankedGames is > 0 && RankedLeaves is >= 0 && RankedLeaves <= RankedGames;
     public bool HighDeserterRate => HasDeserterStats && (long)RankedLeaves!.Value * 20 > RankedGames!.Value;
     public string DeserterLabel => HasDeserterStats
@@ -228,7 +227,7 @@ public class Rating : Notify
             (Status == "saved_elo" ? $" · saved history, originally retrieved {RetrievedAt}" : "") +
             (DeserterNote == "" ? "" : "\n" + DeserterNote)
         : DeserterNote != "" ? DeserterNote
-        : ProviderHealth.AccessDenied([this]) ? "BArmory denied access (HTTP 403). Deserter statistics unavailable; historical Elo does not supply leave counts."
+        : ProviderHealth.AccessDenied([this]) ? "Provider denied access (HTTP 403). Deserter statistics unavailable; historical Elo does not supply leave counts."
         : Provider == "BattleGroup" ? "BattleGroup supplies Elo, level and ranked games, but no ranked leave counts. Deserter rate unavailable."
         : "Ranked deserter history unavailable";
     public string Player => string.IsNullOrEmpty(MatchedName) ? (string.IsNullOrEmpty(QueriedName) ? "Unreadable name" : QueriedName) : MatchedName;
@@ -304,7 +303,7 @@ public static class DeserterStats
                 .ThenByDescending(r => r.HasDeserterStats).First())
             .Where(r => r.HasDeserterStats).ToArray();
         if (players.Length == 0) return ("Deserter — · 0/5", ProviderHealth.AccessDenied(allRows)
-            ? "BArmory denied access (HTTP 403). Neither team’s deserter statistics can be loaded. Historical Elo supplies no leave counts."
+            ? "Provider denied access (HTTP 403). Neither team’s deserter statistics can be loaded. Historical Elo supplies no leave counts."
             : allRows.Any(r => r.Provider == "BattleGroup") ? "BattleGroup supplies current profile Elo but no ranked leave counts. Deserter rates remain unavailable."
             : "Ranked deserter history unavailable. Use game log to identify both teams.");
         long games = players.Sum(r => (long)r.RankedGames!.Value);
@@ -319,8 +318,7 @@ public static class DeserterStats
 public static class ProviderHealth
 {
     public static bool AccessDenied(IEnumerable<Rating> rows) => rows.Any(r =>
-        (r.Note.Contains("barmory", StringComparison.OrdinalIgnoreCase) && r.Note.Contains("HTTP 403")) ||
-        (r.WinrateNote.Contains("barmory", StringComparison.OrdinalIgnoreCase) && r.WinrateNote.Contains("HTTP 403")));
+        r.Note.Contains("HTTP 403") || r.WinrateNote.Contains("HTTP 403"));
 
 }
 

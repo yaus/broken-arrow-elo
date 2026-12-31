@@ -16,7 +16,7 @@ This distribution contains Python, Tcl/Tk, Pillow, the PyInstaller runtime, and 
 - Leptonica: https://github.com/DanBloomberg/leptonica — BSD-style license.
 - Other native OCR dependencies: original upstream licensing applies; see https://github.com/UB-Mannheim/tesseract for the build and dependency sources.
 
-Public player data is retrieved from BArmory and BATrace. This app is an independent community utility and is not affiliated with these providers or the game publisher.
+Public player data is retrieved from BattleGroup and BATrace when enabled. This app is an independent community utility and is not affiliated with these providers or the game publisher.
 
 ## Service terms and privacy
 
@@ -24,4 +24,4 @@ Steam is a trademark of Valve Corporation. This build reads local screenshot fol
 
 The [Broken Arrow EULA](https://store.steampowered.com/eula/1604270_eula_0) and [Slitherine terms](https://www.slitherine.com/terms-of-use) cover different services. No dedicated public API license has been verified for api.brokenarrowgame.tech or s3.brokenarrowgame.tech. These services may receive verified Steam IDs or match IDs even if optional community lookups are disabled.
 
-Optional community services include [BATrace](https://dash.batrace.top/), [BArmory](https://www.barmory.net/), [BattleGroup](https://battlegroup.website/en/) and the [Born2Battle](https://born2battle.net/en/) browser link. No public API license was verified for these providers. Consult their current terms before use. This independent application grants no license to provider data and claims no affiliation or endorsement.
+Optional community services include [BATrace](https://dash.batrace.top/), [BattleGroup](https://battlegroup.website/en/) and the [Born2Battle](https://born2battle.net/en/) browser link. No public API license was verified for these providers. Consult their current terms before use. This independent application grants no license to provider data and claims no affiliation or endorsement.

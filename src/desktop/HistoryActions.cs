@@ -64,8 +64,8 @@ public partial class MainWindow
             ("Web API terms","https://steamcommunity.com/dev/apiterms"),("Subscriber agreement","https://store.steampowered.com/subscriber_agreement/"),("Privacy","https://store.steampowered.com/privacy_agreement/"));
         Section("Broken Arrow · game services", "The app may send match IDs to s3.brokenarrowgame.tech and known Steam IDs to api.brokenarrowgame.tech, even when community APIs are off. The game EULA and publisher terms are references. We could not verify a public API license for these endpoints.",
             ("Game EULA","https://store.steampowered.com/eula/1604270_eula_0"),("Slitherine terms","https://www.slitherine.com/terms-of-use"));
-        Section("Optional third-party services", "Off by default. BATrace provides name and player searches. BArmory supplies ratings and histories. BattleGroup supplies profiles, maps and faction statistics. Requests may include names, game IDs, Steam IDs and match IDs. Born2Battle opens in your browser and may receive the selected game ID. These are provider sites. We could not verify public API licenses. Check each provider’s current terms before use.",
-            ("BATrace","https://dash.batrace.top/"),("BArmory","https://www.barmory.net/"),("BattleGroup","https://battlegroup.website/en/"),("Born2Battle","https://born2battle.net/en/"));
+        Section("Optional third-party services", "Off by default. BATrace provides name and player searches. BattleGroup supplies profiles, maps and faction statistics. Requests may include names, game IDs, Steam IDs and match IDs. Born2Battle opens in your browser and may receive the selected game ID. These are provider sites. We could not verify public API licenses. Check each provider’s current terms before use.",
+            ("BATrace","https://dash.batrace.top/"),("BattleGroup","https://battlegroup.website/en/"),("Born2Battle","https://born2battle.net/en/"));
         Section("Independent companion", "No affiliation or endorsement by Valve, the game publisher or any tracker. No rights to provider data are granted by this app. External links open only when selected.");
         return dialog;
     }

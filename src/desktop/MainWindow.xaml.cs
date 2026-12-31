@@ -516,7 +516,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             catch (Exception ex) { OwnCoverageLabel = "Own team lookup incomplete — retry Use game log"; Status = ex.Message; }
         }
         if (ProviderHealth.AccessDenied(Ratings.Concat(OwnRatings)))
-            Status += "   •   BArmory blocked (403)";
+            Status += "   •   Profile access denied (403)";
         if (Preferences.ThirdPartyApis && Preferences.AutoTogether && current.Kind == "log")
             await AutoTogetherAsync(current);
     }
@@ -531,7 +531,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         ownAverage = TeamAverage.Calculate(players, true);
         OwnAverageLabel = ownAverage.Display;
         OwnCoverageLabel = ownAverage.Description;
-        if (ownAverage.Count == 0 && players.Any(r => r.Note.Contains("HTTP 426"))) OwnCoverageLabel = "BArmory client update required";
         if (ownAverage.Source != "Profile Elo" && ProviderHealth.AccessDenied(players)) OwnCoverageLabel += " · live blocked (403)";
         NotifyGap();
         OwnTeamDetails = string.Join("\n", players.Select(r => $"{r.Player}: {r.EloLabel} ({r.StatusLabel})"));
@@ -559,7 +558,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         enemyAverage = TeamAverage.Calculate(Ratings, false);
         AverageLabel = enemyAverage.Display;
         CoverageLabel = enemyAverage.Description;
-        if (enemyAverage.Count == 0 && Ratings.Any(r => r.Note.Contains("HTTP 426"))) CoverageLabel = "BArmory client update required";
         if (enemyAverage.Source != "Profile Elo" && ProviderHealth.AccessDenied(Ratings)) CoverageLabel += " · live blocked (403)";
         NotifyGap();
         if (CancelSuggested) CoverageLabel += current?.MatchState == "likely_cancelled" ? " · likely cancellation" : " · unreadable name";
@@ -1259,11 +1257,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (MapWinRateLabel != "Map win rates unavailable") throw new InvalidOperationException("Previous map rate leaked.");
             current.MapName = "Airport";
             report["team_alpha_bravo_identity_and_map_rate_checked"] = true;
-            if (new Rating { MapWins = 20, MapLosses = 10, MapHistorySample = 30 }.HasPeriodWinrate ||
-                new Rating { WinrateSource = "BATrace", WinrateWins = 10, WinrateLosses = 5 }.HasPeriodWinrate ||
-                new Rating { WinrateSource = "BArmory", WinrateDays = 90, WinrateWins = 10, WinrateLosses = 5 }.HasPeriodWinrate)
-                throw new InvalidOperationException("Wrong-source, old map samples or wrong-period counts entered the 30-day win rate.");
-            report["barmory_only_30_day_winrate_source_guard_checked"] = true;
+            if (new Rating { MapWins = 20, MapLosses = 10, MapHistorySample = 30 }.HasRankedWins)
+                throw new InvalidOperationException("Map history was presented as a ranked win rate.");
             ContextLabel = "Design verification   •   Unicode player names   •   Five confirmed IDs";
         }
         SelectPage(0);
@@ -1356,7 +1351,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         report["profile_match_saved_rating_explanations_checked"] = savedRows[0].StatusLabel == "Profile Elo" && finalMerge[1].StatusLabel == "Saved Elo";
         var deniedRows = savedRows.Select(r => new Rating { QueriedName = r.QueriedName, MatchedName = r.MatchedName,
             PlayerId = r.PlayerId, MatchType = "local roster ID", Elo = r.Elo, Status = "historical_fallback",
-            Note = "Current Elo unavailable: barmory.net: HTTP 403 for /pulse" }).ToArray();
+            Note = "Current Elo unavailable: battlegroup.website: HTTP 403 for /players/search" }).ToArray();
         SetResults(deniedRows); SetOwnResults(deniedRows);
         if (AverageLabel != savedAverage || OwnAverageLabel != savedAverage || GapLabel != "Even" || !CoverageLabel.Contains("Past match Elo") ||
             !CoverageLabel.Contains("403") || !OwnCoverageLabel.Contains("403") ||
@@ -1550,7 +1545,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.0") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.1") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());
