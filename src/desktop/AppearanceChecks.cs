@@ -24,7 +24,7 @@ public partial class MainWindow
         return (Math.Max(x, y) + .05) / (Math.Min(x, y) + .05);
     }
 
-    static double CheckTextContrast(ColorScheme scheme)
+    internal static double CheckTextContrast(ColorScheme scheme)
     {
         double minimum = double.MaxValue;
         void Check(string foreground, string background)
@@ -335,5 +335,44 @@ public partial class MainWindow
         report["open_preview_theme_and_crop_checked"] = true;
         report["five_review_rows_checked"] = true;
         report["palettes_checked"] = true;
+        var testFolder = Path.Combine(directory,"custom-editor",Path.GetRandomFileName());
+        foreach (var seed in ColorScheme.All.ToArray())
+        {
+            if (seed.Name is "Cyber" or "Daylight") Preferences.Palette=seed.Name;
+            var editor = new ThemeEditor(seed, _=>throw new InvalidOperationException("Unexpected save")) { Owner=this, ShowActivated=false };
+            var restored = ParseTheme(editor.Export());
+            if (ColorScheme.Seeds.Concat(ColorScheme.Extras).Any(k=>seed.Value(k)!=restored.Value(k)))
+                throw new InvalidOperationException("Theme changed after export: "+seed.Name);
+            if (seed.Name is "Cyber" or "Daylight")
+            {
+                editor.Show();
+                editor.ThemeName.Text = seed.Name;
+                if (editor.Save.IsEnabled) throw new InvalidOperationException("Duplicate accepted");
+                editor.ThemeName.Text = "虹 "+seed.Name;
+                editor.Hex.Text = "#"+seed.Value("Panel").ToString("X6");
+                if (editor.Save.IsEnabled) throw new InvalidOperationException("Unreadable color accepted");
+                editor.Hex.Text = seed.Light ? "#004385" : "#54FAD3";
+                var roleButton = editor.Roles.Children.OfType<Button>().Single(b=>((TextBlock)((DockPanel)b.Content).Children[1]).Text=="Alpha");
+                roleButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                editor.Hex.Text = seed.Light ? "#00428B" : "#A3D8FF";
+                await SettleLayout();
+                if (!editor.Save.IsEnabled || editor.SamplePanel.Resources["Alpha"] is not SolidColorBrush alpha ||
+                    editor.Chip.Background!=alpha || Preferences.Palette!=seed.Name)
+                    throw new InvalidOperationException("Theme preview failed: "+editor.Feedback.Text);
+                RenderVisual((FrameworkElement)editor.Content,Path.Combine(directory,"editor-"+seed.Name+".png"));
+                var custom=WriteTheme(testFolder,editor.Export());
+                if (!File.Exists(custom.Icon.CustomPath) || custom["Alpha"].Color!=alpha.Color)
+                    throw new InvalidOperationException("Custom theme persistence failed");
+                ColorScheme.All.Add(custom);
+                Preferences.Palette=custom.Name;
+                await SettleLayout();
+                if (PalettePicker.SelectedItem!=custom || QuickPicker.SelectedItem!=custom || Background!=custom["Base"])
+                    throw new InvalidOperationException("Custom gallery selection failed");
+                Preferences.Palette=saved;
+                ColorScheme.All.Remove(custom);
+            }
+            editor.Close();
+        }
+        report["theme_editor_checked"]=true;
     }
 }

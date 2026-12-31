@@ -105,7 +105,7 @@ Starting another copy of v3.2.0 in the same Windows user session brings the exis
 
 ## Custom colors
 
-Open **Settings → Open YAML folder**. Copy `Moonrise.yaml`, change its name and colors, then restart and press **Ctrl+T**. The [theme guide](docs/README-WPF.md#custom-yaml-themes) explains validation and supported fields.
+Select a starting palette under **Settings → Color scheme**, then choose **Customize theme**. Pick a color on the spectrum, adjust RGB sliders or enter a hex value. **Save and apply** adds a named copy to Settings and **Ctrl+T** immediately. **Open YAML folder** shows the portable files. The [theme guide](docs/README-WPF.md#custom-yaml-themes) explains validation and supported fields.
 
 Local settings, screenshots and results can contain player information. Keep `%LOCALAPPDATA%/BrokenArrowElo` and game logs private. Review screenshots and reports before sharing them in an issue.
 

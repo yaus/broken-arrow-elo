@@ -7,6 +7,13 @@ public static partial class Locale
     static int privacyLanguage;
     static readonly Dictionary<string, string[]> PrivacyText = new()
     {
+        ["Customize"] = ["Customize theme","自訂主題","自定义主题","Design anpassen","Personalizar tema","Personnaliser le thème","Настроить тему","テーマを編集","테마 편집"],
+        ["ThemeSave"] = ["Save and apply","儲存並套用","保存并应用","Speichern und anwenden","Guardar y aplicar","Enregistrer et appliquer","Сохранить и применить","保存して適用","저장 및 적용"],
+        ["ResetColor"] = ["Reset color","重設顏色","重置颜色","Farbe zurücksetzen","Restablecer color","Réinitialiser la couleur","Сбросить цвет","色をリセット","색상 초기화"],
+        ["ThemeName"] = ["New theme name","新主題名稱","新主题名称","Neuer Designname","Nombre del nuevo tema","Nom du nouveau thème","Название новой темы","新しいテーマ名","새 테마 이름"],
+        ["Preview"] = ["Live preview","即時預覽","实时预览","Live-Vorschau","Vista previa","Aperçu en direct","Предпросмотр","プレビュー","미리 보기"],
+        ["Contrast"] = ["Minimum contrast","最低對比度","最低对比度","Mindestkontrast","Contraste mínimo","Contraste minimal","Минимальный контраст","最小コントラスト","최소 대비"],
+        ["Unique"] = ["Choose a unique name.","請使用不同的主題名稱。","请使用不同的主题名称。","Eindeutigen Namen wählen.","Usa un nombre único.","Choisissez un nom unique.","Выберите уникальное имя.","別の名前を指定してください。","다른 이름을 사용하세요."],
         ["Sim"] = ["Overlay simulation","浮窗模擬","浮窗模拟","Overlay-Simulation","Simulación de superposición","Simulation de la superposition","Симуляция оверлея","オーバーレイのプレビュー","오버레이 시뮬레이션"],
         ["Demo"] = ["Sample teams · Scaled to fit","模擬隊伍 · 縮放預覽","模拟队伍 · 缩放预览","Beispielteams · Skaliert","Equipos de ejemplo · A escala","Équipes fictives · À l’échelle","Пример команд · В масштабе","サンプルチーム・縮小表示","예시 팀 · 축소 표시"],
         ["Width"] = ["Panel width","面板寬度","面板宽度","Panelbreite","Ancho del panel","Largeur du panneau","Ширина панели","パネル幅","패널 너비"],

@@ -133,6 +133,18 @@ Up to three player lookups run concurrently, with one tracker session/header set
 
 ## Custom YAML themes
 
+Start from a light, dark or high-contrast theme in **Settings**. Choose **Customize theme** to edit a copy. The editor keeps the original theme active outside the sample dashboard. Select a role, then use the spectrum, hue strip, RGB sliders or six-digit hex box. **Reset color** restores the starting color or returns a newly overridden role to its generated value. **Save and apply** creates a new YAML file and updates both pickers immediately. Cancel discards the draft.
+
+The four seed colors generate the remaining palette. Optional hex fields override individual roles.
+
+| Area | Optional keys |
+| --- | --- |
+| Text | `Ink`, `Muted`, `OnAccent` |
+| Teams and status | `Alpha`, `Bravo`, `Positive`, `Danger` |
+| Surfaces | `Sidebar`, `Field`, `Header`, `Stripe`, `SelectedFill`, `Hover`, `ControlFill` |
+| Borders and controls | `Edge`, `ControlStroke`, `Track` |
+| Icons | `IconPlate`, `IconRim`, `IconWing`, `IconBars` |
+
 Open **Settings → Open YAML folder** or browse to `%LOCALAPPDATA%\BrokenArrowElo\Themes`. Save one UTF-8 file per theme with a `.yaml` or `.yml` extension. Copy the Moonrise example and choose a unique name. Restart the app, then use Ctrl+T.
 
 ```yaml
@@ -145,4 +157,4 @@ accent: "#FFDA87"
 secondary: "#92DAFF"
 ```
 
-Use light or dark mode. All fields except caption are required. Names can have up to 24 characters and captions up to 36. Quote each six-digit hex color. Files over 16 KiB, duplicate names, unknown keys and color combinations below 4.5 to 1 for checked text pairs are skipped. Settings lists errors by filename. The app generates icons in the icons subfolder.
+Use light or dark mode. The example fields except caption are required. Optional `highContrast: true` uses stronger borders and light text for dark palettes. Names can have up to 24 characters and captions up to 36. Quote each six-digit hex color. Files over 16 KiB, duplicate names, unknown keys and color combinations below 4.5 to 1 for checked text pairs are skipped. Settings lists errors by filename. The app generates icons in the icons subfolder.

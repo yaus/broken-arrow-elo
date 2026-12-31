@@ -72,11 +72,24 @@ public partial class MainWindow
         var light = Read("mode", 5).ToLowerInvariant() switch {
             "light" => true, "dark" => false, _ => throw new FormatException("Mode must be light or dark.")
         };
+        var overrides = new Dictionary<string,uint>();
+        foreach (string role in ColorScheme.Extras)
+            if (fields.ContainsKey(role)) overrides[role] = ColorValue(role);
+        bool strong = fields.ContainsKey("highContrast") && bool.Parse(Read("highContrast", 5));
         var theme = new ColorScheme(name, caption, ColorValue("base"), ColorValue("panel"),
-                                    ColorValue("accent"), ColorValue("secondary"), light);
+                                    ColorValue("accent"), ColorValue("secondary"), light, strong, overrides);
         if (fields.Count > 0) throw new FormatException($"Unknown field {fields.Keys.First()}.");
         CheckTextContrast(theme);
         return theme;
+    }
+
+    static void CacheIcon(ColorScheme theme, string folder)
+    {
+        var bytes = theme.Icon.Encode();
+        var cache = Directory.CreateDirectory(Path.Combine(folder, "icons"));
+        var icon = Path.Combine(cache.FullName, Convert.ToHexString(SHA256.HashData(bytes)) + ".ico");
+        if (!File.Exists(icon)) File.WriteAllBytes(icon, bytes);
+        theme.Icon.CustomPath = icon;
     }
 
     string LoadYamlThemes(string? report)
@@ -107,11 +120,7 @@ public partial class MainWindow
                     if (ColorScheme.Universal.Name.Equals(theme.Name, StringComparison.OrdinalIgnoreCase) ||
                         themes.Any(t => t.Name.Equals(theme.Name, StringComparison.OrdinalIgnoreCase)))
                         throw new FormatException("Choose a unique name.");
-                    var bytes = theme.Icon.Encode();
-                    var cache = Directory.CreateDirectory(Path.Combine(folder, "icons"));
-                    var icon = Path.Combine(cache.FullName, Convert.ToHexString(SHA256.HashData(bytes)) + ".ico");
-                    if (!File.Exists(icon)) File.WriteAllBytes(icon, bytes);
-                    theme.Icon.CustomPath = icon;
+                    CacheIcon(theme, folder);
                     themes.Add(theme);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException
@@ -127,7 +136,7 @@ public partial class MainWindow
         }
         if (report != null && (themes.Count != count + 1 || themes.Last().Name != "Moonrise" || errors.Count != 3))
             throw new InvalidOperationException("YAML theme validation failed. " + string.Join(" ", errors));
-        ColorScheme.All = themes;
+        foreach (var theme in themes.Skip(count)) ColorScheme.All.Add(theme);
         return $"Custom themes loaded: {themes.Count-count}. Restart after editing .yaml or .yml files." +
             (errors.Count == 0 ? "" : "\n" + string.Join("\n", errors));
     }

@@ -6,7 +6,7 @@ namespace BrokenArrowElo;
 /// <summary>All app windows and the small previews use the same color definitions.</summary>
 public sealed class ColorScheme
 {
-    public static IReadOnlyList<ColorScheme> All { get; internal set; } = [
+    public static System.Collections.ObjectModel.ObservableCollection<ColorScheme> All { get; } = [
         // Name, gallery caption, base, panel, accent, secondary.
         new("Cyber",    "Electric cyan", 0x080C18, 0x10182B, 0x41F2E0, 0xBAA2FF),
         new("Aurora",   "Northern mint", 0x071714, 0x102B26, 0x83FBC4, 0x87D9FF),
@@ -43,6 +43,19 @@ public sealed class ColorScheme
     public string Name { get; }
     public string Caption { get; }
     public bool Light { get; }
+    internal bool HighContrast { get; }
+    internal static readonly string[] Seeds = ["Base", "Panel", "Accent", "Secondary"];
+    internal static readonly string[] Extras = [
+        "Ink", "Muted", "OnAccent", "Alpha", "Bravo", "Positive", "Danger",
+        "Sidebar", "Field", "Header", "Stripe", "SelectedFill", "Hover", "ControlFill",
+        "Edge", "ControlStroke", "Track", "IconPlate", "IconRim", "IconWing", "IconBars"
+    ];
+    internal IReadOnlyDictionary<string,uint> Overrides { get; }
+    internal uint Value(string key)
+    {
+        var c = this[key].Color;
+        return (uint)((c.R << 16) | (c.G << 8) | c.B);
+    }
     public string Description => $"{Name}  ·  {(Light ? "Light" : "Dark")}  ·  {Caption}";
     public SolidColorBrush this[string key] => (SolidColorBrush)resources[key];
     readonly ResourceDictionary resources = new();
@@ -71,14 +84,17 @@ public sealed class ColorScheme
 
     void Add(string key, Color color)
     {
+        if (Overrides.TryGetValue(key, out var rgb)) color = Rgb(rgb);
         var brush = new SolidColorBrush(color);
         brush.Freeze();
         resources.Add(key, brush);
     }
 
     internal ColorScheme(string name, string caption, uint background, uint surface, uint primary, uint secondary,
-                bool light = false, bool highContrast = false)
+                bool light = false, bool highContrast = false, Dictionary<string,uint>? overrides = null)
     {
+        Overrides = overrides == null ? new Dictionary<string,uint>() : new Dictionary<string,uint>(overrides);
+        HighContrast = highContrast;
         Name = name;
         Caption = caption;
         Light = light;
@@ -86,6 +102,7 @@ public sealed class ColorScheme
         var panel = Rgb(surface);
         var accent = Rgb(primary);
         var ink = highContrast ? Colors.White : light ? Mix(accent, Rgb(0x101319), .8) : Mix(panel, Colors.White, .956);
+        if (Overrides.TryGetValue("Ink", out var textColor)) ink = Rgb(textColor);
         var muted = Mix(panel, ink, highContrast ? .92 : light ? .72 : .735);
         var positive = Rgb(light ? 0x006540u : 0x70EDB8u);
         var danger = Rgb(light ? 0xAA1837u : 0xFFA6ADu);
