@@ -622,6 +622,8 @@ class Result:
     ranked_wins: int | None = None
     ranked_total: int | None = None
     ranked_source: str = ''
+    previous_games: int = 0
+    watched: bool = False
     match_report_id: str = ''
     match_elo_before: float | None = None
     match_elo_after: float | None = None

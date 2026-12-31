@@ -204,6 +204,10 @@ public static partial class Locale
         ["Ui.OverlayScale"] = ("Escala del panel", "Échelle du panneau", "Overlay-Größe", "Масштаб оверлея", "表示倍率", "오버레이 배율"),
         ["Ui.OverlayOpacity"] = ("Opacidad del fondo", "Opacité du fond", "Deckkraft des Hintergrunds", "Непрозрачность фона", "背景の不透明度", "배경 불투명도"),
         ["Ui.ResetOverlay"] = ("Restablecer posición y tamaño", "Rétablir la taille et la position", "Position und Größe zurücksetzen", "Сбросить положение и размер", "位置とサイズをリセット", "위치와 크기 초기화"),
+        ["Ui.LocalHistory"] = ("Historial", "Historique", "Spielerverlauf", "История", "対戦履歴", "플레이어 기록"),
+        ["Ui.SaveHistory"] = ("Guardar listas localmente", "Enregistrer les équipes localement", "Aufstellungen lokal speichern", "Сохранять составы локально", "対戦名簿をローカルに保存", "명단을 로컬에 저장"),
+        ["Ui.ApiTerms"] = ("Condiciones y privacidad", "Conditions et confidentialité", "API-Bedingungen und Datenschutz", "Условия API и приватность", "API 規約とプライバシー", "API 약관 및 개인정보"),
+        ["Ui.ImportLogs"] = ("Importar registros", "Importer les journaux", "Protokolle importieren", "Импорт журналов", "過去のログを取り込む", "이전 로그 가져오기"),
         ["Ui.CommunityApis"] = ("Permitir API de terceros", "Autoriser les API tierces", "Drittanbieter-APIs erlauben", "Разрешить сторонние API", "外部 API を許可", "외부 API 허용"),
         ["Ui.LimitedStats"] = ("Datos limitados", "Stats limitées", "Weniger Daten", "Мало данных", "統計制限中", "통계 제한"),
         ["Ui.ApiLimits"] = (

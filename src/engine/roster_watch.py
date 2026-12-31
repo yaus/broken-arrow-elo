@@ -102,7 +102,7 @@ def local_candidates(players, persona, game_name):
     return [p for p in players if p['name'] in names]
 
 
-def latest_roster(text: str, path: Path) -> tuple[Roster | None, str]:
+def latest_roster(text: str, path: Path, *, archive=None) -> tuple[Roster | None, str]:
     """Pin the local ID only from a unique Steam or match-header name in a complete roster.
 
     Ignore incomplete trailing lines/rosters; a new FID invalidates a prior match.
@@ -174,6 +174,8 @@ def latest_roster(text: str, path: Path) -> tuple[Roster | None, str]:
         latest = Roster(path, stamp, fight_id, own_id, own['name'], own['team'],
                         tuple(p for p in players if p['team'] != own['team']),
                         tuple(p for p in players if p['team'] == own['team']), map_name=map_name, battle_deck=battle_deck)
+        if archive is not None and fight_id:
+            archive[fight_id] = latest
         notice = ''
     if latest:
         state, reason, state_time = match_outcome(lines, latest.fight_id)

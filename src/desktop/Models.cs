@@ -33,6 +33,8 @@ public static class Wire
 
 public class Settings : Notify
 {
+    bool saveHistory = true;
+    public bool SaveHistory { get => saveHistory; set => Set(ref saveHistory, value); }
     bool gameOnly = true;
     public bool OverlayGameOnly { get => gameOnly; set => Set(ref gameOnly, value); }
     double fontScale = 1;
@@ -119,6 +121,7 @@ public class SourceContext
     public string FightId { get; set; } = "";
     public string Timestamp { get; set; } = "";
     public double? CapturedAtUnix { get; set; }
+    public string LocalAccount { get; set; } = "";
     public string OwnTeam { get; set; } = "";
     public string BattleDeck { get; set; } = "";
     public string DeckFaction { get; set; } = "";
@@ -158,6 +161,9 @@ public class Rating : Notify
     internal void RefreshLabels() => Changed("");
     public string QueriedName { get; set; } = "";
     public string MatchedName { get; set; } = "";
+    public int PreviousGames { get; set; }
+    public bool Watched { get; set; }
+    [JsonIgnore] public string HistoryBadge => (Watched ? "★ " : "") + (PreviousGames > 0 ? $"↺{PreviousGames} " : "");
     public string PlayerId { get; set; } = "";
     public string SteamId { get; set; } = "";
     public string MatchType { get; set; } = "";

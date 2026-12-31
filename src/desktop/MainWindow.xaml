@@ -246,6 +246,7 @@
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center"><Grid PreviewMouseLeftButtonDown="BeginNameEdit" Background="Transparent" ToolTip="{Binding NameDetails}">
              <DockPanel x:Name="PlayerNameDisplay">
+              <TextBlock Text="{Binding HistoryBadge}" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" ToolTip="★ Watchlist   ↺ Previous completed matches"/>
               <TextBlock Style="{StaticResource LeaveWarning}"/>
               <TextBlock Text="{Binding Player}" Style="{StaticResource PlayerName}" FontSize="14"/>
              </DockPanel>
@@ -317,6 +318,7 @@
             <StackPanel VerticalAlignment="Center">
              <DockPanel>
               <TextBlock DockPanel.Dock="Right" Text="{Binding TeammateRating}" FontFamily="Consolas" ToolTip="{Binding StatusHint}" Style="{StaticResource RatingText}" FontSize="14" FontWeight="SemiBold" Margin="6,0,0,0"/>
+              <TextBlock Text="{Binding HistoryBadge}" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" ToolTip="★ Watchlist   ↺ Previous completed matches"/>
               <TextBlock Style="{StaticResource LeaveWarning}"/>
               <TextBlock Text="{Binding Player}" FontSize="13" Style="{StaticResource PlayerName}" ToolTip="{Binding NameDetails}"/>
              </DockPanel>
@@ -473,8 +475,10 @@
           <Slider Minimum="0.9" Maximum="1.6" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" Value="{Binding Preferences.OverlayScale,Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Ui.OverlayScale}" Margin="0,5,0,8"/>
           <Button Click="ResetOverlay" Content="{DynamicResource Ui.ResetOverlay}" HorizontalAlignment="Left" Style="{StaticResource Quiet}" Padding="9,4"/>
          </StackPanel>
+         <CheckBox Content="{DynamicResource Ui.SaveHistory}" IsChecked="{Binding Preferences.SaveHistory}" Margin="0,0,0,10"/>
          <StackPanel x:Name="ApiPanel" Margin="0,0,0,16">
           <CheckBox Content="{DynamicResource Ui.CommunityApis}" IsChecked="{Binding Preferences.ThirdPartyApis,Mode=TwoWay}" IsEnabled="{Binding Idle}" Margin="0,0,0,6"/>
+          <Button Content="{DynamicResource Ui.ApiTerms}" Click="TermsClick" HorizontalAlignment="Left" Margin="0,4,0,8" Padding="10,5"/>
           <TextBlock Text="{DynamicResource Ui.ApiLimits}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
          </StackPanel>
          <TextBlock Text="{DynamicResource Ui.TextRecognition}" Style="{StaticResource Section}"/>
@@ -485,6 +489,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.3.0   ·   Local player history" FontWeight="SemiBold"/>
+         <TextBlock Text="Press Ctrl+H to look up player IDs, import game logs and review encounters, aliases, ratings and private notes. API terms are available in Settings." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.2.0   ·   Overlay layouts and text size" FontWeight="SemiBold"/>
          <TextBlock Text="Choose a minimal score strip, team summary, roster or detailed stats. Resize text separately from the panel. Launching again restores the open window." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.1.19   ·   Game-only overlay" FontWeight="SemiBold"/>
@@ -563,6 +569,7 @@
      <ProgressBar Grid.ColumnSpan="2" Height="2" VerticalAlignment="Top" IsIndeterminate="{Binding SearchingActive}" Foreground="{DynamicResource Accent}" Background="{DynamicResource Edge}" BorderThickness="0"/>
      <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" Margin="0,0,12,0" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+      <Button Content="{DynamicResource Ui.LocalHistory}" Click="HistoryWindowClick" ToolTip="Ctrl+H" Style="{StaticResource Quiet}" Padding="8,2" Height="26" Margin="0,0,6,0"/>
       <Button Content="{DynamicResource Ui.LimitedStats}" Click="ApiSettingsClick" ToolTip="{DynamicResource Ui.ApiLimits}" Foreground="{DynamicResource Bravo}" Padding="7,2" Height="26" FontSize="11">
        <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Quiet}">
         <Style.Triggers><DataTrigger Binding="{Binding Preferences.ThirdPartyApis}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>

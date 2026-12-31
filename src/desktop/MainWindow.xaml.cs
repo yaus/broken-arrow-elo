@@ -171,6 +171,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var yamlStatus = LoadYamlThemes(report);
         Preferences = LoadSettings();
         engine.ThirdPartyApis = Preferences.ThirdPartyApis;
+        engine.RecordHistory = report == null && Preferences.SaveHistory;
         if (report != null) Preferences.UiLanguage = "en";
         Locale.Apply(Preferences.UiLanguage);
         ApplyPalette();
@@ -227,6 +228,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape && ShowDetails) { ShowDetails = false; e.Handled = true; return; }
+            if (e.Key == Key.H && Keyboard.Modifiers == ModifierKeys.Control && !e.IsRepeat)
+            { e.Handled = true; HistoryWindowClick(this, e); }
             if (e.Key == Key.T && Keyboard.Modifiers == ModifierKeys.Control && !e.IsRepeat)
             { e.Handled = true; AppearanceClick(this, e); }
             if (e.Key == Key.V && Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && e.OriginalSource is not TextBoxBase)
@@ -265,6 +268,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (selfTestReport == null) SaveSettings();
         if (selfTestReport == null && e.PropertyName is (nameof(Settings.OverlayEnabled) or nameof(Settings.OverlayLocked) or nameof(Settings.OverlayGameOnly)))
             SyncOverlay();
+        if (e.PropertyName == nameof(Settings.SaveHistory)) engine.RecordHistory = selfTestReport == null && Preferences.SaveHistory;
         if (e.PropertyName == nameof(Settings.ThirdPartyApis))
         {
             engine.ThirdPartyApis = Preferences.ThirdPartyApis;
@@ -1546,7 +1550,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.2.0") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.0") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());
@@ -1624,6 +1628,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         report["compact_enemy_columns"] = PlayersTable.Columns.Where(c => c.Visibility == Visibility.Visible).Select(c => new { header = c.Header, width = c.ActualWidth }).ToArray();
         await CheckAppearance(directory, report, CheckFiveVisibleRows, image);
         await CheckOverlay(directory, report);
+        await CheckLocalHistory(directory, report);
         RenderContent(Path.Combine(directory, "compact.png"));
         var originalMenu = Preferences.CompactMenu;
         Preferences.CompactMenu = false; ApplyMenu(); UpdateLayout();

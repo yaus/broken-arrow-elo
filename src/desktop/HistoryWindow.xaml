@@ -1,0 +1,80 @@
+<Window x:Class="BrokenArrowElo.HistoryWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="{DynamicResource Ui.LocalHistory}"
+ Width="1080" Height="740" MinWidth="860" MinHeight="570" WindowStartupLocation="CenterOwner"
+ Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}" Icon="{DynamicResource WindowIcon}">
+ <Window.Resources>
+  <Style TargetType="ListBox">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border x:Name="Line" Padding="9,7" CornerRadius="6" Background="Transparent"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Line" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="Line" Property="Background" Value="{DynamicResource SelectedFill}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid Background="{DynamicResource Base}"><Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,14">
+   <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.ApiTerms}" Click="Terms" Padding="10,6" Style="{StaticResource Quiet}"/>
+   <Button x:Name="ImportButton" DockPanel.Dock="Right" Content="{DynamicResource Ui.ImportLogs}" Click="Import" Margin="8,0" Padding="12,6"/>
+   <ComboBox x:Name="Accounts" DockPanel.Dock="Right" Width="205" SelectionChanged="ChangeAccount" DisplayMemberPath="Label" ToolTip="Local account"/>
+   <TextBlock Text="{DynamicResource Ui.LocalHistory}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+  </DockPanel>
+  <Grid Grid.Row="1" x:Name="Body">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+   <Border Style="{StaticResource Card}"><DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+     <TextBlock Text="NAME OR ID" Style="{StaticResource Section}"/>
+     <TextBox x:Name="Filter" TextChanged="FilterChanged" ToolTip="Search aliases, game ID or Steam ID"/>
+     <CheckBox x:Name="StarFilter" Content="★  Watchlist" Click="FilterChanged" Margin="0,10"/>
+    </StackPanel>
+    <ListBox x:Name="Players" SelectionChanged="ChoosePlayer">
+     <ListBox.ItemTemplate><DataTemplate><StackPanel>
+      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+      <TextBlock Text="{Binding Info}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,3,0,0"/>
+     </StackPanel></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+   </DockPanel></Border>
+   <Border Grid.Column="1" Style="{StaticResource Card}" Margin="10,0"><DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+     <Button x:Name="Steam" Content="Steam ↗" Click="OpenSteam" HorizontalAlignment="Right" Padding="8,3" Style="{StaticResource Quiet}"/>
+     <TextBlock x:Name="Who" FontWeight="Bold" FontSize="19" TextTrimming="CharacterEllipsis"/>
+     <TextBlock x:Name="Aliases" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" Margin="0,3,0,7"/>
+     <TextBlock x:Name="Totals" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+     <TextBlock x:Name="TrendLabel" Margin="0,10,0,0" FontSize="12" Foreground="{DynamicResource Muted}"/>
+     <Canvas x:Name="Chart" Height="54" ClipToBounds="True" SizeChanged="ChartChanged" Margin="0,4,0,10"/>
+     <DockPanel Margin="0,0,0,5">
+      <Button DockPanel.Dock="Right" Content="Save" Click="Save" Padding="12,3"/>
+      <CheckBox x:Name="Star" Content="★  Watch player" VerticalAlignment="Center"/>
+     </DockPanel>
+     <TextBox x:Name="Note" MaxLength="2000" Height="50" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" ToolTip="Private player notes"/>
+     <TextBlock Text="ENCOUNTERS" Margin="0,13,0,4" Style="{StaticResource Section}"/>
+    </StackPanel>
+    <ListBox x:Name="Matches" SelectionChanged="ChooseMatch">
+     <ListBox.ItemTemplate><DataTemplate><StackPanel>
+      <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+      <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12"/>
+     </StackPanel></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+   </DockPanel></Border>
+   <Border Grid.Column="2" Style="{StaticResource Card}"><DockPanel>
+    <TextBlock DockPanel.Dock="Top" x:Name="Fight" Style="{StaticResource Section}"/>
+    <TextBlock DockPanel.Dock="Bottom" Text="Select a player in this roster to see their history. Elo changes require a verified match report." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="12"/>
+    <ListBox x:Name="Roster" SelectionChanged="Jump">
+     <ListBox.ItemTemplate><DataTemplate><StackPanel>
+      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+      <TextBlock Text="{Binding Seat}" FontSize="11" Foreground="{DynamicResource Muted}"/>
+     </StackPanel></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+   </DockPanel></Border>
+  </Grid>
+  <TextBlock Grid.Row="2" x:Name="Feedback" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+ </Grid>
+ </Grid>
+</Window>

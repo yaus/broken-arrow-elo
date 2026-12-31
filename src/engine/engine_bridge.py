@@ -14,6 +14,8 @@ import threading
 import queue
 import search_control
 import match_report
+import sqlite3
+from local_history import History
 from uuid import uuid4
 
 import broken_arrow_elo as core
@@ -27,6 +29,7 @@ from windows_app import query_players, resolve_image, save_source_results
 class Engine:
     def __init__(self, output: Path):
         self.output = output
+        self.history = History(output.parent / "history.sqlite3")
         self.contexts = OrderedDict()
         self.report_http = core.HttpClient(game_only=True)
         self.watcher = LogRosterWatcher()
@@ -51,7 +54,7 @@ class Engine:
                 'names': data['names'], 'levels': data.get('levels', [None] * 5),
                 'analysis_preview': data.get('analysis_preview', ''),
                 'cards': cards, 'fight_id': data.get('fight_id', ''),
-                'timestamp': data.get('timestamp', ''), 'own_team': data.get('own_team', ''),
+                'timestamp': data.get('timestamp', ''), 'local_account': str(data.get('own_id','')), 'own_team': data.get('own_team', ''),
                 'map_name': data.get('map_name', ''),
                 'battle_deck': data.get('battle_deck', ''), 'deck_faction': data.get('deck_faction', ''),
                 'own_screenshot_elos': data.get('own_screenshot_elos', []),
@@ -94,9 +97,17 @@ class Engine:
         return rows
 
     def handle(self, request, progress=lambda _text: None):
+        op = request.get('op')
+        if op == 'history_import':
+            return self.history.import_logs(core.game_log_dirs(core.steam_roots()), progress)
+        if op in ('history_read', 'history_note'):
+            result = self.history.read(request)
+            if op == 'history_read':
+                result['steam'] = {pid: sid for pid in {r['player'] for r in result['rows']}
+                                   if (sid := identities.get(pid))}
+            return result
         allowed = request.get('third_party') is True
         query = query_players if allowed else self.game_players
-        op = request.get('op')
         if op == 'hello':
             return {'version': '2.0', 'languages': language_choices(core.tesseract_binary())}
         if op == 'regions':
@@ -122,6 +133,12 @@ class Engine:
             if automatic and roster and not is_recent(event_timestamp(roster.timestamp)):
                 roster = None
                 stale = True
+            if request.get('record_history') is True and (roster or (match_status and
+                    self.roster_token in self.contexts and match_status['fight_id'] == self.contexts[self.roster_token]['fight_id'])):
+                try:
+                    self.history.record(roster.data() if roster else self.contexts[self.roster_token])
+                except (OSError, sqlite3.Error):
+                    logging.exception('Could not update local history')
             context = None
             if roster:
                 if roster.key != self.roster_key or self.roster_token not in self.contexts:
@@ -242,6 +259,14 @@ class Engine:
                 if [r.player_id for r in rows] != ids:
                     raise core.ToolError('Roster changed during lookup. Reload the game log.')
                 rows = [match_report.attach(row, report) for row in rows]
+                if request.get('record_history') is True:
+                    try:
+                        self.history.record(data, report)
+                        previous = self.history.previous(data)
+                        for row in rows:
+                            row.previous_games, row.watched = previous.get(row.player_id, (0, False))
+                    except (OSError, sqlite3.Error):
+                        logging.exception('Could not update encounter counts')
                 paths = save_source_results(rows[::2], data, self.output)
                 return dict(results=[asdict(r) for r in rows[::2]], own=self.save_own(rows[1::2], data, own),
                             json_path=str(paths[0]), csv_path=str(paths[1]))

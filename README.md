@@ -63,6 +63,14 @@ The Windows app processes screenshots locally. **Third-party APIs are off by def
 
 Choose **Limited stats** on the status bar to open Settings. Enabling **Allow third-party APIs** shares names and identifiers with BATrace, BArmory and BattleGroup for player searches, live ratings, map and faction statistics, and possible party estimates. Refresh the roster after switching. Disabling clears displayed community results and leaves previous exports on disk.
 
+## Local player history
+
+Press **Ctrl+H** or choose **Player history**. The app records complete game-log rosters by match ID and local account in `%LOCALAPPDATA%\BrokenArrowElo\history.sqlite3`. Switch off **Save game log rosters locally** to stop automatic recording. Existing entries remain. **Import older logs** scans local Steam game logs on demand without requesting remote statistics.
+
+Search by game ID, observed name, alias or a previously verified Steam ID. A game ID alone cannot identify a Steam account. Select a player to see their shared matches, then select a match to inspect its roster. Save a private note or watchlist star. On the next two-team lookup, ★ marks watched players and ↺ counts earlier completed encounters. Unconfirmed endings and likely cancellations are excluded from completed counts. The Elo graph uses up to 30 verified post-match ratings saved during lookups. Importing a log alone does not supply Elo.
+
+Use **API terms and privacy** in History or Settings for Valve, game publisher and community provider references. [Service notices](docs/THIRD-PARTY-NOTICES.md#service-terms-and-privacy) ship with the Windows app. Local history and notes are unencrypted. Keep them private.
+
 ## Match overlay
 
 Enable **Show match overlay** in Settings. It starts off and stays inside the active Broken Arrow window by default. Turn off **Only while Broken Arrow is active** to preview on the desktop. Try borderless or windowed mode if exclusive fullscreen hides it.
