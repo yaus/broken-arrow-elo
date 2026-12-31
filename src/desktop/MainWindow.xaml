@@ -537,6 +537,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.3.9   ·   Aligned overlay statistics" FontWeight="SemiBold"/>
+         <TextBlock Text="Win rates line up across each roster even when levels and player names vary." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.8   ·   Played together on both teams" FontWeight="SemiBold"/>
          <TextBlock Text="Compare previous matches for either team. Automatic group checks require fresh consent for both rosters." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.7   ·   Smaller overlay rates" FontWeight="SemiBold"/>

@@ -31,7 +31,7 @@ public partial class MainWindow
         static Rating[] Team(string[] names, int average) => names.Select((name,i) => new Rating {
             MatchedName=name, QueriedName=name, Elo=average+80-i*40, Status="current_elo",
             RankedWins=56-i*2, RankedTotal=100, RankedGames=100, RankedLeaves=i+1,
-            TrackerLevel=90-i*8
+            TrackerLevel=i switch { 0=>100, 4=>9, _=>90-i*8 }
         }).ToArray();
         Simulation.DataContext = new
         {
@@ -41,7 +41,7 @@ public partial class MainWindow
             OwnShare=new GridLength(59,GridUnitType.Star), EnemyShare=new GridLength(41,GridUnitType.Star),
             GapLabel="+60", OwnRankedRate=Locale.T("WR")+" 52%", EnemyRankedRate=Locale.T("WR")+" 52%",
             OwnDeserterLabel=Locale.T("Deserter")+" 3%", DeserterLabel=Locale.T("Deserter")+" 3%",
-            OwnRatings=Team(["Kite","Echo","Reef","Flint","Sable"],2140),
+            OwnRatings=Team(["Kite","Echo","Reef","Flint","Sable North"],2140),
             Ratings=Team(["Pine","Rook","Mica","Iris","Vale"],2080)
         };
         Simulation.SetLocked(Preferences.OverlayLocked);

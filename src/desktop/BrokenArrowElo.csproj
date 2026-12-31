@@ -9,7 +9,7 @@
     <RootNamespace>BrokenArrowElo</RootNamespace>
     <Product>Broken Arrow Match Intel</Product>
     <AssemblyTitle>Broken Arrow Match Intel</AssemblyTitle>
-    <Version>3.3.8</Version>
+    <Version>3.3.9</Version>
     <ApplicationIcon>../../assets/companion-v4/Universal.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

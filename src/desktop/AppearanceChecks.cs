@@ -197,6 +197,19 @@ public partial class MainWindow
                     Simulation.EnemyRows.Items.Count != 5 || Simulation.OwnScore.Text != "2140" ||
                     Math.Abs(SimulatedBounds.ActualWidth-Preferences.OverlayWidth*Preferences.OverlayScale)>2 || Math.Abs(Simulation.ActualWidth-Preferences.OverlayWidth)>1 || Preferences.OverlayEnabled != enabled)
                     throw new InvalidOperationException($"Simulation failed for {palette.Name} layout {mode}");
+                if (mode >= 2)
+                {
+                    foreach (var list in new[] { Simulation.OwnRows, Simulation.EnemyRows })
+                    {
+                        var positions = list.Items.Cast<Rating>().Select(player =>
+                        {
+                            var container = (ContentPresenter)list.ItemContainerGenerator.ContainerFromItem(player);
+                            var cell = (Viewbox)list.ItemTemplate.FindName("WinCell", container);
+                            return cell.TranslatePoint(new Point(), list).X;
+                        }).ToArray();
+                        if (positions.Max()-positions.Min()>1) throw new InvalidOperationException("WR cells are misaligned.");
+                    }
+                }
                 if (palette.Name is "Cyber" or "Daylight" or "Blackout" or "Ember")
                 {
                     SettingsPage.ScrollToVerticalOffset(OverlaySettingsCard.TranslatePoint(new Point(), SettingsPage).Y + SettingsPage.VerticalOffset);
