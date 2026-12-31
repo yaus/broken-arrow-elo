@@ -444,7 +444,7 @@
          <CheckBox x:Name="AutoTogetherToggle" Content="{DynamicResource Ui.AutoTogether}" ToolTip="{DynamicResource Ui.History1}"
                    IsChecked="{Binding Preferences.AutoTogether,Mode=TwoWay}" IsEnabled="{Binding Idle}" Margin="0,0,0,12"/>
          </StackPanel>
-         <CheckBox Content="{DynamicResource Ui.LookUpNewPlayersAutomatically}" IsChecked="{Binding Preferences.AutoAfterOcr}"/>
+         <CheckBox Content="{DynamicResource Ui.LookUpNewPlayersAutomatically}" IsEnabled="{Binding Preferences.Online}" IsChecked="{Binding Preferences.AutoAfterOcr}"/>
         </StackPanel></Border>
         <Border Grid.Column="2" Style="{StaticResource Card}"><StackPanel>
          <StackPanel Margin="0,0,0,18">
@@ -476,9 +476,12 @@
           <Button Click="ResetOverlay" Content="{DynamicResource Ui.ResetOverlay}" HorizontalAlignment="Left" Style="{StaticResource Quiet}" Padding="9,4"/>
          </StackPanel>
          <CheckBox Content="{DynamicResource Ui.SaveHistory}" IsChecked="{Binding Preferences.SaveHistory}" Margin="0,0,0,10"/>
-         <StackPanel x:Name="ApiPanel" Margin="0,0,0,16">
-          <CheckBox Content="{DynamicResource Ui.CommunityApis}" IsChecked="{Binding Preferences.ThirdPartyApis,Mode=TwoWay}" IsEnabled="{Binding Idle}" Margin="0,0,0,6"/>
+         <StackPanel x:Name="ApiPanel" Margin="0,0,0,16" IsEnabled="{Binding Idle}">
+          <CheckBox Content="{DynamicResource Privacy.Offline}" IsChecked="{Binding Preferences.Offline}" Margin="0,0,0,10"/>
+          <Button Click="PrivacyClick" Content="{DynamicResource Privacy.Title}" HorizontalAlignment="Left" Margin="0,0,0,10" Padding="10,5"/>
+          <CheckBox Content="{DynamicResource Ui.CommunityApis}" IsChecked="{Binding Preferences.ThirdPartyApis,Mode=TwoWay}" IsEnabled="{Binding Preferences.Online}" Margin="0,0,0,6"/>
           <Button Content="{DynamicResource Ui.ApiTerms}" Click="TermsClick" HorizontalAlignment="Left" Margin="0,4,0,8" Padding="10,5"/>
+          <TextBlock Text="{DynamicResource Privacy.Info}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,6"/>
           <TextBlock Text="{DynamicResource Ui.ApiLimits}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
          </StackPanel>
          <TextBlock Text="{DynamicResource Ui.TextRecognition}" Style="{StaticResource Section}"/>
@@ -489,6 +492,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.3.5   ·   Offline mode and privacy" FontWeight="SemiBold"/>
+         <TextBlock Text="Review permissions and API activity, clear local data, or go offline. Online lookups share provider limits and a 15-minute cache. Warnings follow the interface language." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.2   ·   Privacy controls" FontWeight="SemiBold"/>
          <TextBlock Text="Automatic lookup, monitoring, local recording, community APIs and the overlay now require individual consent. Review your settings after upgrading." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.1   ·   Simplified lookups" FontWeight="SemiBold"/>

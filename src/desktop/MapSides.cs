@@ -39,7 +39,6 @@ internal sealed record MapSides(double Alpha, double Bravo, double? Neutral)
 
 public partial class MainWindow
 {
-    static readonly HttpClient mapClient = new() { Timeout = TimeSpan.FromSeconds(8), MaxResponseContentBufferSize = 256000 };
     Dictionary<string, MapSides> mapRates = new();
     DateTimeOffset nextMapFetch;
     CancellationTokenSource? mapRequest;
@@ -53,11 +52,11 @@ public partial class MainWindow
         mapRates.Clear();
         try
         {
-            string json = await mapClient.GetStringAsync("https://battlegroup.website/cgi-bin/api.py/meta/map-sides", request.Token);
+            string json = (await engine.Request("metadata", new { endpoint = "map-sides" })).GetRawText();
             request.Token.ThrowIfCancellationRequested();
             mapRates = MapSides.Parse(json);
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or OperationCanceledException or JsonException)
         {
             // Map statistics are optional. Player lookups continue independently.
         }
@@ -65,7 +64,7 @@ public partial class MainWindow
         {
             mapRequest = null;
             nextMapFetch = request.IsCancellationRequested ? default :
-                DateTimeOffset.UtcNow.AddMinutes(mapRates.Count == 0 ? 2 : 720);
+                DateTimeOffset.UtcNow.AddMinutes(mapRates.Count == 0 ? 2 : 15);
             if (!closed) NotifyMapRate();
         }
     }

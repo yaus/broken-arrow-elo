@@ -36,6 +36,7 @@ public static partial class Locale
     public static void Apply(string code)
     {
         var language = Resolve(code, CultureInfo.CurrentUICulture);
+        ApplyPrivacy(language);
         foreach (var (id, english, traditional, simplified) in Entries)
         {
             string value = language switch { "zh-Hant" => traditional, "zh-Hans" => simplified, _ => Translate(id, language, english) };

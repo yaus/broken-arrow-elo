@@ -31,6 +31,8 @@ Press **Ctrl+T** or click the color swatches in the title bar. Choose a scheme t
 - **Review** lets you check each crop, edit names and levels, and deselect rows. On **Match**, double-click the player name or OCR level and press **Enter** to update that player. **Esc** cancels the edit.
 - **Settings** contains the theme gallery, automatic capture and lookup switches, recognition language, version history and results folder. The menu button toggles the navigation labels.
 
+Use **Settings → Offline mode** to block API requests and web links. **Privacy and API activity** shows per-provider session counts, active permissions and local deletion controls. Clearing the profile cache preserves exports and stops legacy ID import. Deleting the local history stops recording and removes all accounts’ matches, notes and stars.
+
 Online lookup is manual by default. Loading a game log or screenshot prepares names for review. Choose **Look up players** or **Refresh** to request statistics. Pressing Enter after changing a player name or level requests an update for that player.
 
 Automatic lookup requires explicit consent. It remains enabled until switched off, including across restarts. It can run after loading a roster, reading a match image or detecting the end of a match. Community providers, group checks, local recording, each monitoring source, the overlay and showing the overlay outside the game have separate warnings. Upgrading from versions before 3.3.2 resets these choices once. Existing history is preserved.

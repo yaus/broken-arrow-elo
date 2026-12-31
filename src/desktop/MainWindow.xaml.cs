@@ -170,6 +170,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var yamlStatus = LoadYamlThemes(report);
         Preferences = LoadSettings();
         if (report == null) Preferences.PrepareConsent(ConfirmRisk);
+        engine.Offline = Preferences.Offline;
         engine.ThirdPartyApis = Preferences.ThirdPartyApis;
         engine.RecordHistory = report == null && Preferences.SaveHistory;
         if (report != null) Preferences.UiLanguage = "en";
@@ -242,24 +243,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     bool ConfirmRisk(string name)
     {
         if (consentOpen || closed) return false;
-        var (title, warning) = name switch
-        {
-            nameof(Settings.AutoAfterOcr) => ("Automatic online lookup", "By choosing Yes, you instruct Match Intel to request statistics when a roster loads, a match ends or OCR reads a screenshot. Requests may include incorrect OCR names, Steam IDs, player IDs and match IDs. Game services and any enabled community providers may receive these requests. API permissions are unverified. This stays enabled across restarts until you turn it off in Settings."),
-            nameof(Settings.ThirdPartyApis) => ("Community APIs", "BATrace and BattleGroup may receive names and player IDs and supply player, map and faction statistics. Public API licenses are unverified. Automatic lookup can send these requests in the background if enabled. Turning this off still allows game service requests."),
-            nameof(Settings.AutoTogether) => ("Group estimates", "With community APIs enabled, roster lookups can send player IDs to BATrace for additional match history. Group estimates can be wrong and do not prove coordination."),
-            nameof(Settings.OverlayEnabled) => ("Live overlay", "Player information may be visible to viewers and screen recordings. Live competitive use may violate game or tournament rules. Check the rules before playing."),
-            nameof(Settings.OverlayGameOnly) => ("Show outside Broken Arrow", "The overlay can display player details over other apps, including during screen sharing."),
-            nameof(Settings.WatchClipboard) => ("Clipboard monitoring", "The app will read new clipboard images, including unrelated private screenshots, for local preview. Accepted images may trigger automatic lookup if enabled."),
-            nameof(Settings.WatchLogs) => ("Game log monitoring", "The app will read local game logs for names, IDs and match details. History and automatic lookup may store or send these details if enabled."),
-            nameof(Settings.WatchNew) => ("Steam screenshot monitoring", "Recent game screenshots may be processed automatically. Automatic lookup may send misread names if enabled."),
-            nameof(Settings.SaveHistory) => ("Local history", "Player IDs, names, match details and results will be stored on this PC. Turning off recording leaves existing records in place."),
-            _ => throw new ArgumentOutOfRangeException(nameof(name))
-        };
         consentOpen = true;
         try
         {
-            return MessageBox.Show(this, warning + "\n\nYou are responsible for your use of this feature and for following applicable game, tournament and provider rules. You may face account restrictions or other consequences for violations.\n\nDo you accept this responsibility and want to enable this setting?",
-                title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+            return AskPrivacy(ConsentTitle(name), Locale.Privacy(name) + "\n\n" + Locale.Privacy("Responsibility"));
         }
         finally { consentOpen = false; }
     }
@@ -295,8 +282,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (selfTestReport == null && e.PropertyName is (nameof(Settings.OverlayEnabled) or nameof(Settings.OverlayLocked) or nameof(Settings.OverlayGameOnly)))
             SyncOverlay();
         if (e.PropertyName == nameof(Settings.SaveHistory)) engine.RecordHistory = selfTestReport == null && Preferences.SaveHistory;
-        if (e.PropertyName == nameof(Settings.ThirdPartyApis))
+        if (e.PropertyName is nameof(Settings.ThirdPartyApis) or nameof(Settings.Offline))
         {
+            engine.Offline = Preferences.Offline;
             engine.ThirdPartyApis = Preferences.ThirdPartyApis;
             Changed(nameof(CanCheckTogether));
             if (!Preferences.ThirdPartyApis)
@@ -507,8 +495,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         if (current == null) return;
         if (!Editors.Any(p => p.Enabled && (!LobbyMode || !string.IsNullOrWhiteSpace(p.Name)))) throw new InvalidOperationException("Select at least one player on the Review tab.");
-        _ = LoadMapRates();
-        if (CrossFaction) _ = LoadFactionsAsync();
         enemyDone = ownDone = 0;
         refreshEnemy = Ratings.Select(RatingMerge.Pending).ToArray();
         refreshOwn = OwnRatings.Select(RatingMerge.Pending).ToArray();
@@ -544,6 +530,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             Status += "   •   Profile access denied (403)";
         if (Preferences.ThirdPartyApis && Preferences.AutoTogether && current.Kind == "log")
             await AutoTogetherAsync(current);
+        CheckSearchStopped();
+        await LoadMapRates();
+        CheckSearchStopped();
+        if (CrossFaction) await LoadFactionsAsync();
+        CheckSearchStopped();
+        if (Preferences.Offline) Status = Locale.Privacy("Offline");
     }
 
     void SetOwnResults(IEnumerable<Rating> rows)
@@ -1034,6 +1026,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
     void OpenPath(string path)
     {
+        if (Preferences.Offline && Uri.TryCreate(path, UriKind.Absolute, out var uri) && !uri.IsFile)
+        { Status = Locale.Privacy("Offline"); return; }
         try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
         catch (Exception ex) { Status = ex.Message; }
     }
@@ -1572,7 +1566,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.2") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.5") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());

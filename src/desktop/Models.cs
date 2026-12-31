@@ -33,6 +33,18 @@ public static class Wire
 
 public class Settings : Notify
 {
+    bool offline;
+    public bool Offline
+    {
+        get => offline;
+        set
+        {
+            if (!Set(ref offline, value)) return;
+            if (offline) AutoAfterOcr = AutoTogether = ThirdPartyApis = false;
+            Changed(nameof(Online));
+        }
+    }
+    [JsonIgnore] public bool Online => !offline;
     public int ConsentVersion { get; set; }
     internal Func<string, bool>? ConfirmRisk { get; set; }
 
@@ -52,6 +64,7 @@ public class Settings : Notify
     void SetProtected(ref bool field, bool value, [CallerMemberName] string name = "")
     {
         if (field == value) return;
+        if (offline && value && name is (nameof(AutoAfterOcr) or nameof(ThirdPartyApis) or nameof(AutoTogether))) return;
         bool risky = name == nameof(OverlayGameOnly) ? !value : value;
         if (risky && ConfirmRisk != null && !ConfirmRisk(name)) return;
         Set(ref field, value, name);

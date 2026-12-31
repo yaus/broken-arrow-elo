@@ -14,6 +14,7 @@ import threading
 import queue
 import search_control
 import match_report
+from network_policy import NetworkPolicy
 import sqlite3
 from local_history import History
 from uuid import uuid4
@@ -88,7 +89,14 @@ class Engine:
                 status='limited', match_type='local roster ID' if pid else '',
                 screenshot_level=levels[i] if levels else None,
                 note='Third-party APIs off. Live Elo and name search are unavailable.')
-            if sid:
+            if kwargs.get('offline'):
+                row.note = 'Offline mode. Local roster only.'
+                saved = identities.recent(pid, sid) if sid else None
+                if saved:
+                    row.elo, row.retrieved_at = saved['elo'], saved['retrieved_at']
+                    row.status, row.provider = 'saved_elo', saved['provider']
+                    row.note = 'Offline mode. Saved within 24 hours.'
+            elif sid:
                 lookup.personal_stats(row)
                 if row.ranked_total is not None or row.ranked_games is not None:
                     row.provider = 'Broken Arrow ranked statistics'
@@ -98,6 +106,25 @@ class Engine:
 
     def handle(self, request, progress=lambda _text: None):
         op = request.get('op')
+        offline = request.get('offline') is True
+        policy = core.HttpClient.policy
+        if policy is not None:
+            policy.offline = offline
+        if op == 'clear_profiles':
+            identities.clear()
+            if policy is not None:
+                policy.cache.clear()
+            return {}
+        if op == 'clear_history':
+            self.history.clear()
+            return {}
+        if offline and op in ('metadata', 'teammates'):
+            raise core.ToolError('Offline mode')
+        if op == 'metadata':
+            endpoint = request.get('endpoint')
+            if request.get('third_party') is not True or endpoint not in ('map-sides', 'elo-winrate'):
+                raise core.ToolError('Metadata unavailable')
+            return core.HttpClient().get('https://battlegroup.website/cgi-bin/api.py/meta/' + endpoint)
         if op == 'history_import':
             return self.history.import_logs(core.game_log_dirs(core.steam_roots()), progress)
         if op in ('history_read', 'history_note'):
@@ -106,8 +133,11 @@ class Engine:
                 result['steam'] = {pid: sid for pid in {r['player'] for r in result['rows']}
                                    if (sid := identities.get(pid))}
             return result
-        allowed = request.get('third_party') is True
-        query = query_players if allowed else self.game_players
+        allowed = not offline and request.get('third_party') is True
+        def query(*args, **kwargs):
+            if allowed:
+                return query_players(*args, **kwargs)
+            return self.game_players(*args, offline=offline, **kwargs)
         if op == 'hello':
             return {'version': '2.0', 'languages': language_choices(core.tesseract_binary())}
         if op == 'regions':
@@ -247,7 +277,7 @@ class Engine:
                         if subset:
                             progress(dict(team=side, results=subset, completed=count, total=5))
                 publish([], 0, 10)
-                if data.get('match_state') == 'ended':
+                if not offline and data.get('match_state') == 'ended':
                     progress('Checking completed match report…')
                     report = match_report.fetch_report(data, ordered, self.report_http)
                     if report:
@@ -290,6 +320,7 @@ def main():
     data_dir = Path(os.environ.get('LOCALAPPDATA', str(core.ROOT))) / 'BrokenArrowElo'
     data_dir.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(filename=data_dir / 'engine.log', encoding='utf-8', level=logging.INFO)
+    core.HttpClient.policy = NetworkPolicy()
     engine = Engine(data_dir / 'results')
     output_lock = threading.Lock()
     def emit(reply):
@@ -349,6 +380,7 @@ def main():
         finally:
             with controls_lock:
                 controls.discard(control)
+        reply["activity"] = core.HttpClient.policy.counters
         emit(reply)
 
 

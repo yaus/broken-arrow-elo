@@ -28,6 +28,8 @@ public partial class MainWindow
 
     internal static void OpenSite(Window owner, string url)
     {
+        if (Application.Current.MainWindow is MainWindow main && main.Preferences.Offline)
+        { MessageBox.Show(owner, Locale.Privacy("Offline")); return; }
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute=true }); }
         catch (Exception ex) { MessageBox.Show(owner,ex.Message); }
     }

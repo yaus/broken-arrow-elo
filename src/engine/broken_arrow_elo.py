@@ -500,25 +500,36 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 class HttpClient:
     """Serial public requests, with timeouts and bounded retry/rate-limit handling."""
+    policy = None
+    received_at = None
+
     def __init__(self, delay: float = 0.4, *, game_only=False):
         self.game_only = game_only
-        self.opener = urllib.request.build_opener(NoRedirect()) if game_only else None
+        self.opener = urllib.request.build_opener(NoRedirect()) if game_only or self.policy is not None else None
         self.delay = delay
         self.last_request = 0.0
         self.cooldowns: dict[str, float] = {}
 
     def get(self, url: str, headers: dict | None = None, data: dict | None = None):
         host = urllib.parse.urlsplit(url).netloc
-        is_batrace = host in BATRACE_HOSTS
         is_report = host in ('s3.brokenarrowgame.tech', 'api.brokenarrowgame.tech')
         if self.game_only and (not is_report or urllib.parse.urlsplit(url).scheme != 'https'):
             raise ToolError('Third-party APIs are disabled.')
+        if self.policy is not None:
+            return self.policy.run(self, url, headers, data, ToolError)
+        return self.fetch(url, headers, data)
+
+    def fetch(self, url, headers, data):
+        host = urllib.parse.urlsplit(url).netloc
+        is_batrace = host in BATRACE_HOSTS
+        is_report = host in ('s3.brokenarrowgame.tech', 'api.brokenarrowgame.tech')
         single_attempt = is_batrace or is_report or host == 'battlegroup.website'
         timeout = 25 if host == 'battlegroup.website' else 8 if is_batrace or is_report else 20
         if self.cooldowns.get(host, 0) > time.monotonic():
             raise ToolError(host + ' is rate-limited; try again later.')
         for attempt in range(3):
-            search_control.sleep(max(0, self.delay - (time.monotonic() - self.last_request)))
+            if self.policy is None:
+                search_control.sleep(max(0, self.delay - (time.monotonic() - self.last_request)))
             request_headers = {'User-Agent': USER_AGENT, 'Accept': 'application/json', **(headers or {})}
             body = None if data is None else json.dumps(data).encode('utf-8')
             if body is not None:
@@ -526,7 +537,7 @@ class HttpClient:
             self.last_request = time.monotonic()
             try:
                 request = urllib.request.Request(url, data=body, headers=request_headers)
-                open_url = self.opener.open if self.game_only else urllib.request.urlopen
+                open_url = self.opener.open if self.opener is not None else urllib.request.urlopen
                 with open_url(request, timeout=timeout) as response:
                     raw = response.read(8_000_001)
                     search_control.checkpoint()
@@ -535,6 +546,7 @@ class HttpClient:
                     if response.headers.get('Content-Encoding') == 'gzip':
                         raw = gzip.decompress(raw)
                     try:
+                        self.received_at = utc_now()
                         return json.loads(raw)
                     except (ValueError, UnicodeError) as exc:
                         raise ToolError(host + ' returned a non-JSON response; it may require browser verification.') from exc
@@ -549,7 +561,9 @@ class HttpClient:
                         except (ValueError, TypeError):
                             wait = 5.0
                     self.cooldowns[host] = time.monotonic() + wait
-                    if is_report or wait > 10 or attempt == 2:
+                    if self.policy is not None:
+                        self.policy.cooldown(url, wait)
+                    if self.policy is not None or is_report or wait > 10 or attempt == 2:
                         raise ToolError(host + ' rate limit reached; retry after ' + retry + '.') from exc
                     search_control.sleep(wait)
                     continue
@@ -725,7 +739,7 @@ class Lookup:
         return Result('', matched_name=user['name'], player_id=player_id, steam_id=steam_id,
                       elo=elo, status='current_elo', provider='BattleGroup',
                       tracker_level=int(level) if level is not None and level.is_integer() and 1 <= level <= 100 else None,
-                      history_evidence=f'{int(games)} ranked games', retrieved_at=utc_now(),
+                      history_evidence=f'{int(games)} ranked games', retrieved_at=getattr(self.http, 'received_at', None) or utc_now(),
                       profile_url='https://battlegroup.website/en/player/?id=' + steam_id,
                       note='Rating from the BattleGroup public JSON API. Provider snapshot time is not supplied; the rating may be cached. Ranked leave counts are not supplied.')
 

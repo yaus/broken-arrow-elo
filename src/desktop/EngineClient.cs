@@ -10,6 +10,8 @@ public sealed class EngineClient : IDisposable
     Process? process;
     readonly SemaphoreSlim gate = new(1);
     readonly SemaphoreSlim writerGate = new(1);
+    public bool Offline { get; set; }
+    public JsonElement Activity { get; private set; }
     public bool RecordHistory { get; set; }
     public bool ThirdPartyApis { get; set; }
     int sequence;
@@ -75,7 +77,8 @@ public sealed class EngineClient : IDisposable
                 JsonSerializer.Deserialize<Dictionary<string, object?>>(JsonSerializer.Serialize(body, Wire.Options))!;
             payload["id"] = id;
             payload["op"] = operation;
-            payload["third_party"] = ThirdPartyApis;
+            payload["offline"] = Offline;
+            payload["third_party"] = ThirdPartyApis && !Offline;
             payload["record_history"] = RecordHistory;
             await WriteLineAsync(JsonSerializer.Serialize(payload, Wire.Options));
             while (true)
@@ -86,6 +89,7 @@ public sealed class EngineClient : IDisposable
                 var root = document.RootElement;
                 if (!root.TryGetProperty("id", out var received) || received.ValueKind != JsonValueKind.Number || received.GetInt32() != id)
                     throw new IOException("The local engine returned an unexpected response.");
+                if (root.TryGetProperty("activity", out var activity)) Activity = activity.Clone();
                 var type = root.GetProperty("type").GetString();
                 if (type == "progress") { Progress?.Invoke(root.GetProperty("message").GetString() ?? "Working…"); continue; }
                 if (type == "partial") { PartialResults?.Invoke(root.GetProperty("data").Clone()); continue; }

@@ -4,6 +4,17 @@ A Windows companion for comparing Broken Arrow teams from game logs and screensh
 
 [![Windows CI and build](https://github.com/yaus/broken-arrow-match-intel/actions/workflows/windows.yml/badge.svg)](https://github.com/yaus/broken-arrow-match-intel/actions/workflows/windows.yml)
 
+## Privacy and API activity
+
+In **Settings**, enable **Offline mode** to block all app API requests and web links. It also turns off automatic lookup, community APIs and automatic group checks. Returning online leaves those permissions off. Local OCR, logs, saved history and previously verified ratings remain available. Wait for a lookup to finish or stop it before switching modes.
+
+**Privacy and API activity** shows request, failure and cache-hit counts for the current session by provider. The Windows app limits requests to one start per second per provider and respects longer rate-limit cooldowns. It reuses eligible responses in memory for up to 15 minutes. Completed match reports are fetched separately. Saved Elo used during outages or offline is labelled separately and may be up to 24 hours old.
+
+- Review active permissions and revoke them individually. Confirmation dialogs follow the interface language.
+- **Clear profile cache** removes cached API responses and verified ID links, and prevents old exports from restoring them.
+- **Delete local history** stops recording and removes matches, notes and stars for all local accounts.
+- Both actions preserve original game logs, screenshots and exported result files. Manage these separately when sharing or removing personal information.
+
 ## Download a Windows build
 
 Download the Windows x64 ZIP from the [latest release](https://github.com/yaus/broken-arrow-match-intel/releases/latest). Extract the entire folder and launch **BrokenArrowElo.exe**.

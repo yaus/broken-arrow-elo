@@ -84,7 +84,13 @@ public partial class MainWindow
             prop.SetValue(legacy, !risk);
             if (Enabled() || prompts != 2) throw new InvalidOperationException("Disable " + key);
         }
+        var offline = new Settings { ThirdPartyApis=true, AutoAfterOcr=true, AutoTogether=true, Offline=true };
+        offline.ThirdPartyApis=true;
+        offline.Offline=false;
+        if (offline.ThirdPartyApis || offline.AutoAfterOcr || offline.AutoTogether)
+            throw new InvalidOperationException("Offline permissions restored unexpectedly.");
         report["consent_checked"] = true;
+        var promptsByLanguage = new HashSet<string>();
         var ocr = Preferences.OcrLanguage;
         foreach (var (code, caption, label) in new[] { ("zh-Hant", "設定", "目前 Elo"), ("zh-Hans", "设置", "当前 Elo"),
             ("es", "Ajustes", "Elo actual"),
@@ -96,6 +102,14 @@ public partial class MainWindow
         {
             LocalePicker.SelectedValue = code;
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            if (!promptsByLanguage.Add(Locale.Privacy("Responsibility")) ||
+                Permissions.Keys.Any(k => string.IsNullOrEmpty(Locale.Privacy(k)) || string.IsNullOrEmpty(ConsentTitle(k))))
+                throw new InvalidOperationException("Missing consent translation: " + code);
+            var privacy = BuildPrivacy();
+            privacy.Show();
+            privacy.UpdateLayout();
+            privacy.Close();
+            report["privacy_locales"] = promptsByLanguage.Count;
             var row = new Rating { Status = "current_elo", MatchedName = "Settings" };
             var stored = JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(Preferences, Wire.Options), Wire.Options);
             if (PlayersTable.Columns[0].Header as string != Locale.T("PLAYER") ||

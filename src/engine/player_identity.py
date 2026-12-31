@@ -30,6 +30,8 @@ class IdentityCache:
                 self.pairs.update({pid: sid for pid, sid in saved.items() if self.valid(pid, sid)})
         except (OSError, ValueError):
             pass
+        if (self.folder / 'skip-legacy-import').exists():
+            return
         # Older exports contain already-validated provider identities. A wrong
         # pair still cannot pass the alternate API's returned-ID validation.
         results = self.folder / 'results'
@@ -53,6 +55,16 @@ class IdentityCache:
                         self.remember(row)
             except (OSError, ValueError):
                 continue
+
+    def clear(self):
+        with self.lock:
+            self.folder.mkdir(parents=True, exist_ok=True)
+            (self.folder / 'skip-legacy-import').touch()
+            for name in ('player-identities.json', 'player-identities.json.tmp'):
+                (self.folder / name).unlink(missing_ok=True)
+            self.pairs.clear()
+            self.profiles.clear()
+            self.loaded = True
 
     def remember(self, row):
         pid, sid = str(row.get('player_id')), str(row.get('steam_id'))

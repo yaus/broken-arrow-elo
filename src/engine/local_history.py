@@ -24,6 +24,13 @@ class History:
         self.path = path
         self.last = None
 
+    def clear(self):
+        with closing(self.connect()) as db, db:
+            db.execute("PRAGMA secure_delete=ON")
+            for table in ("seats", "games", "notes"):
+                db.execute("DELETE FROM " + table)
+        self.last = None
+
     def connect(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         db = sqlite3.connect(self.path, timeout=2)

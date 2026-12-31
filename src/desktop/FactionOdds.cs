@@ -101,15 +101,15 @@ public partial class MainWindow
         NotifyGap();
         try
         {
-            var json = await mapClient.GetStringAsync("https://battlegroup.website/cgi-bin/api.py/meta/elo-winrate", request.Token);
+            var json = (await engine.Request("metadata", new { endpoint = "elo-winrate" })).GetRawText();
             request.Token.ThrowIfCancellationRequested();
             factionBands = FactionBand.Parse(json);
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException) { }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or OperationCanceledException or JsonException) { }
         finally
         {
             factionRequest = null;
-            factionExpiry = request.IsCancellationRequested ? default : DateTimeOffset.UtcNow.AddMinutes(factionBands.Count == 0 ? 2 : 720);
+            factionExpiry = request.IsCancellationRequested ? default : DateTimeOffset.UtcNow.AddMinutes(factionBands.Count == 0 ? 2 : 15);
             factionLoading = false;
             if (!closed) NotifyGap();
         }
