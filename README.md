@@ -30,7 +30,7 @@ CI compiles the desktop app, tests the Python engine, regenerates icons and runs
 - **Game log** loads a complete roster using game IDs. The last deck name before loading can suggest your faction. Check the suggestion before using it.
 - **Lobby screenshot** lets you select player names and review OCR results before searching. Clipboard images require approval before processing.
 - **Elo gap** compares two full teams with compatible ratings. Select both factions to include a community statistics adjustment.
-- **Played together** compares earlier matches. Chain links mark players on either team who may have queued together. Scores are heuristics and cannot establish party membership.
+- **Played together** compares earlier matches. Chain links mark players on either team who may have queued together. Repeated lineups cannot establish party membership.
 - **Online lookup** is manual by default. Use **Look up players**, **Refresh**, or press Enter after editing a player. Enabling automatic lookup authorizes background requests for new rosters, match endings and OCR results until switched off. Enabling community APIs separately allows those providers to receive lookup data.
 - **Settings** includes nine interface languages, independent OCR language selection, opt-in monitoring and color schemes.
 
@@ -77,7 +77,7 @@ After OCR setup, run the following commands.
 
 The Windows app processes screenshots locally. **Third-party APIs are off by default.** In this mode the app can still send a match ID to the Broken Arrow report server and verified Steam IDs to the game statistics server. Completed reports may provide Elo and known identities may return ranked wins and leaves.
 
-Choose **Limited stats** on the status bar to open Settings. Enabling **Allow third-party APIs** shares names and identifiers with BATrace and BattleGroup for player searches, live ratings, map and faction statistics, and possible party estimates. Refresh the roster after switching. Disabling clears displayed community results and leaves previous exports on disk.
+Choose **Limited stats** on the status bar to open Settings. Enabling **Allow third-party APIs** shares names and identifiers with BATrace and BattleGroup for player searches, live ratings, map and faction statistics. Refresh the roster after switching. Disabling clears displayed community results and leaves previous exports on disk.
 
 ## Local player history
 
@@ -99,7 +99,7 @@ Use the simulation beside the overlay controls in **Settings** to test each layo
 
 Use **Text size** (85–145%) to change the lettering while keeping the same width. Rows can wrap and increase the height. **Overall size** (90–160%) scales the entire panel. Adjust the background independently from transparent to solid. When unlocked, drag the header to move, the bottom right corner to scale or the right edge to change width.
 
-The large numbers show average Elo. The adjacent percentages and bar estimate each side’s win probability. WR pools ranked games across identified players with available history. Detailed stats include level, Elo, ranked win rate and deserter rate. Red marks leave rates above 5%. OCR identifies a screenshot level when profile data is unavailable.
+The large numbers show average Elo. The adjacent percentages and bar estimate each side’s win probability. WR pools ranked games across identified players with available history. Detailed stats include level, Elo, ranked win rate and deserter rate. Red marks leave rates above the threshold in Settings (default 5%). OCR identifies a screenshot level when profile data is unavailable.
 
 Starting another copy of v3.2.0 in the same Windows user session brings the existing window forward. Close earlier versions before upgrading. Automated self-tests run separately.
 

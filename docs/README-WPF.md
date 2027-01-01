@@ -59,7 +59,7 @@ Close the WPF app before rebuilding. Output is `dist/BrokenArrowEloWpf`. The old
 
 **Win rate** is the individual player’s overall ranked win percentage when verified counts are available. For a map identified in the log, the dashboard shows [BattleGroup side statistics](https://battlegroup.website/cgi-bin/api.py/meta/map-sides) for Alpha, Bravo and neutral outcomes. The provider does not state a time range. The app caches this public dataset in memory for 12 hours. A dash indicates missing data. Hover over a row for its source and counts.
 
-**Left** is the percentage of ranked games the player left. Rates strictly above 5% mark the name with a warning triangle and red text. The threshold uses the original counts before rounding. Team deserter rates divide total leaves by total games for unique, identified players with valid counts. Coverage is shown out of five. These historical figures describe previous games.
+**Left** is the percentage of ranked games the player left. Adjust the warning under **Settings → Automatic updates** from 0% to 100%. The default is 5%. Set it to 100% to turn warnings off. Rates strictly above your threshold mark the name with a warning triangle and red text. The threshold uses the original counts before rounding. Team deserter rates divide total leaves by total games for unique, identified players with valid counts. Coverage is shown out of five. These historical figures describe previous games.
 
 **Profile Elo**, **Match Elo** and **Saved Elo** distinguish current, historical and cached results. Hover over a badge or Elo figure for details. Saved or historical figures are excluded from a current profile average. The app can retain a previous rating during a failed refresh. Source changes clear the previous roster. Missing provider data stays unknown.
 
@@ -95,15 +95,9 @@ The model adds half the difference between the factions’ base-10 log odds mult
 
 The center Elo gap card shows both Elo-only estimates (enemy on the left, your team on the right) when both teams have five comparable ratings and the dashboard can display an Elo gap. For a team with average Elo advantage D the estimate is `100 / (1 + 10^(-D/400))` percent. This assumes two outcomes without draws. It has not been calibrated against Broken Arrow results. Map statistics, historical player win rates and queue scores are separate.
 
-## Current-match queue estimates in 3.1.6
+## Played together
 
-Turn on **Settings → Automatic updates → Estimate who queued together this match** to check both rosters during a game-log lookup. Upgrading to 3.3.8 resets this permission because both teams’ IDs are now included. This is off by default. **Played together** also runs the check on demand. Results are reused for the same match and roster. Chain-link icons between neighboring avatars identify possible groups. A trio has two links, and a group of four has three. Group members appear next to each other on the dashboard. Review retains the original game-log order.
-
-The app uses earlier game IDs only. Each member must have played on the same side in the same most recent available game within 90 minutes before this roster, with at least three shared games in total. For each member a two-state Markov model counts how often a shared game is followed by another shared game. The score is 100 times the lowest member estimate, using (repeat transitions + 1) / (opportunities + 2). A group needs a score of 60 or more, two repeat transitions per player and direct links between all members. These are heuristic thresholds. The score cannot establish party membership. Incomplete history can hide likely groups.
-
-## Played together in 3.1.5
-
-Load **Game log** and choose **Played together**. The app checks up to 30 public BATrace reports per player from both teams using the original game IDs. It excludes the current match, later games, incomplete 5v5 rosters and conflicting reports. Each match counts once. Shared lineups list the exact subset of three or more current players on one side. Pair totals include larger lineups. Hover over a row for the player IDs and same-side match IDs. Missing history limits coverage. A shared side cannot verify a party.
+Load **Game log** and choose **Played together** to review both teams using the current local log. No online group lookup is made. Chain links mark an identical five-player lineup in the immediately preceding completed match within 90 minutes. Likely cancellations are excluded. A shared lineup cannot prove party membership.
 
 ## Interface language in 3.1.8
 
