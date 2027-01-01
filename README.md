@@ -6,7 +6,7 @@ A Windows companion for comparing Broken Arrow teams from game logs and screensh
 
 ## Played together
 
-Load a complete game-log roster, enable community APIs and choose **Played together**. Switch between your team and the enemy team to compare up to 30 previous reports per player. Chain links group likely teammates on each side independently. A shared history cannot confirm a party. Automatic group checks require fresh consent in 3.3.8 because the request now includes your team.
+Load a complete game-log roster and choose **Played together → Load BATrace history**. Opening the panel alone makes no requests. If community APIs are off, the button asks before enabling them. Offline mode blocks loading. Switch between your team and the enemy team to compare up to 30 previous reports per player. Chain links group likely teammates on each side independently. A shared history cannot confirm a party. Automatic group checks require fresh consent in 3.3.8 because the request now includes your team.
 
 ## Privacy and API activity
 
@@ -104,6 +104,8 @@ The large numbers show average Elo. The adjacent percentages and bar estimate ea
 Starting another copy of v3.2.0 in the same Windows user session brings the existing window forward. Close earlier versions before upgrading. Automated self-tests run separately.
 
 ## Custom colors
+
+**Settings → Background image** adds a local PNG, JPEG or BMP behind the main window. Adjust opacity up to 65% or enable **Fit entire image** to avoid cropping. The app remembers the original path across themes and restarts. It neither embeds the picture in YAML nor sends it to a statistics provider. **Remove** clears the path and leaves your file intact. Files must be at most 40 MB and 40 megapixels.
 
 Select a starting palette under **Settings → Color scheme**, then choose **Customize theme**. Pick a color on the spectrum, adjust RGB sliders or enter a hex value. **Save and apply** adds a named copy to Settings and **Ctrl+T** immediately. **Open YAML folder** shows the portable files. The [theme guide](docs/README-WPF.md#custom-yaml-themes) explains validation and supported fields.
 

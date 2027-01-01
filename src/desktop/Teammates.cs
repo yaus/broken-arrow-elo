@@ -7,7 +7,7 @@ namespace BrokenArrowElo;
 
 public partial class MainWindow
 {
-    public bool CanCheckTogether => Preferences.ThirdPartyApis && Idle && current is { Kind: "log", RowPlayerIds.Length: 5, Names.Length: 5 };
+    public bool CanCheckTogether => Idle && current is { Kind: "log", RowPlayerIds.Length: 5, Names.Length: 5 };
 
     string? historyKey;
     JsonElement? history;
@@ -30,9 +30,8 @@ public partial class MainWindow
 
     async Task<JsonElement> LoadHistoryAsync(SourceContext source, bool manual)
     {
-        if (SameHistory(source) && history is JsonElement cached &&
-            (!manual || (CompleteSide(cached) && (!cached.TryGetProperty("own", out var own) || CompleteSide(own)))))
-            return cached;
+        if (Preferences.Offline || !Preferences.ThirdPartyApis) throw new OperationCanceledException();
+        if (!manual && SameHistory(source) && history is JsonElement cached) return cached;
         var result = await engine.Request("teammates", new { token = source.Token });
         CheckSearchStopped();
         if (current == null || HistoryKey(current) != HistoryKey(source)) throw new OperationCanceledException();
@@ -61,27 +60,29 @@ public partial class MainWindow
         catch (Exception ex) { if (!closed) Status = prior + "   •   " + ex.Message; }
     }
 
-    async void TogetherClick(object sender, RoutedEventArgs e)
+    Window? togetherDialog;
+    void TogetherClick(object sender, RoutedEventArgs e)
     {
         if (!CanCheckTogether || current is not { } source) return;
-        Busy = true;
-        Status = "Checking earlier matches…";
-        try
-        {
-            var report = await LoadHistoryAsync(source, true);
-            CheckSearchStopped();
-            TogetherWindow(report, source).Show();
-            Status = $"{Locale.T("Previous matches")} · {TogetherSummary(report, "total")} · BATrace";
-        }
-        catch (Exception ex) { if (!closed) Status = ex.Message; }
-        finally { await FinishBusyAsync(); }
+        togetherDialog?.Close();
+        var dialog=TogetherWindow(SameHistory(source) ? history : null, source);
+        togetherDialog=dialog;
+        dialog.Closed+=(_,_)=>togetherDialog=null;
+        dialog.Show();
     }
 
-    Window TogetherWindow(JsonElement report, SourceContext source)
+    Window TogetherWindow(JsonElement? initial, SourceContext source)
     {
         var panel = new StackPanel { Margin = new Thickness(22, 16, 22, 22) };
         var tabs = new WrapPanel();
         var details = new StackPanel();
+        var actions = new WrapPanel { Margin=new Thickness(0,0,0,8) };
+        var load = new Button { Content=Locale.Privacy("LoadHistory"), Padding=new Thickness(14,8,14,8), Style=(Style)FindResource("Primary") };
+        var notice = new TextBlock { VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(0,4,0,12), TextWrapping=TextWrapping.Wrap };
+        notice.SetResourceReference(ForegroundProperty,"Muted");
+        actions.Children.Add(load);
+        panel.Children.Add(actions);
+        panel.Children.Add(notice);
         panel.Children.Add(tabs);
         panel.Children.Add(details);
         void SelectSide(JsonElement side, string[] idsForSide, string[] namesForSide)
@@ -89,34 +90,121 @@ public partial class MainWindow
             details.Children.Clear();
             details.Children.Add(TogetherSide(side, source, idsForSide, namesForSide));
         }
-        if (report.TryGetProperty("own", out var own))
+        bool selectedOwn=true;
+        void Display(JsonElement report)
         {
-            var enemyButton = new Button { Content=TeamTitle(source.OwnTeam=="Alpha" ? "Bravo" : "Alpha", false), Padding=new Thickness(14,7,14,7) };
-            var ownButton = new Button { Content=TeamTitle(source.OwnTeam,true), Padding=new Thickness(14,7,14,7), Margin=new Thickness(0,0,8,0) };
-            void ShowSide(bool mine)
+            tabs.Children.Clear();
+            if (report.TryGetProperty("own", out var own))
             {
-                ownButton.SetResourceReference(BackgroundProperty, mine ? "SelectedFill" : "Field");
-                enemyButton.SetResourceReference(BackgroundProperty, mine ? "Field" : "SelectedFill");
-                ownButton.SetResourceReference(ForegroundProperty, mine ? "Accent" : "Ink");
-                enemyButton.SetResourceReference(ForegroundProperty, mine ? "Ink" : "Accent");
-                if (mine) SelectSide(own, source.OwnPlayerIds, source.OwnNames);
-                else SelectSide(report, source.RowPlayerIds, source.Names);
+                var enemyButton = new Button { Content=TeamTitle(source.OwnTeam=="Alpha" ? "Bravo" : "Alpha", false), Padding=new Thickness(14,7,14,7) };
+                var ownButton = new Button { Content=TeamTitle(source.OwnTeam,true), Padding=new Thickness(14,7,14,7), Margin=new Thickness(0,0,8,0) };
+                void ShowSide(bool mine)
+                {
+                    selectedOwn=mine;
+                    ownButton.SetResourceReference(BackgroundProperty, mine ? "SelectedFill" : "Field");
+                    enemyButton.SetResourceReference(BackgroundProperty, mine ? "Field" : "SelectedFill");
+                    ownButton.SetResourceReference(ForegroundProperty, mine ? "Accent" : "Ink");
+                    enemyButton.SetResourceReference(ForegroundProperty, mine ? "Ink" : "Accent");
+                    if (mine) SelectSide(own, source.OwnPlayerIds, source.OwnNames);
+                    else SelectSide(report, source.RowPlayerIds, source.Names);
+                }
+                ownButton.Click += (_,_)=>ShowSide(true);
+                enemyButton.Click += (_,_)=>ShowSide(false);
+                tabs.Children.Add(ownButton);
+                tabs.Children.Add(enemyButton);
+                ShowSide(selectedOwn);
             }
-            ownButton.Click += (_,_)=>ShowSide(true);
-            enemyButton.Click += (_,_)=>ShowSide(false);
-            tabs.Children.Add(ownButton);
-            tabs.Children.Add(enemyButton);
-            ShowSide(true);
+            else SelectSide(report, source.RowPlayerIds, source.Names);
+            notice.Text=$"{Locale.T("Previous matches")} · {TogetherSummary(report,"total")} · BATrace";
         }
-        else SelectSide(report, source.RowPlayerIds, source.Names);
+        if (initial is JsonElement loaded) Display(loaded);
+        else
+        {
+            notice.Text=Locale.T("Up to 30 reports per player. Same side does not confirm a party.");
+            var roster=new System.Windows.Controls.Primitives.UniformGrid { Columns=2 };
+            void RosterColumn(string team, bool mine, string[] names, string[] ids)
+            {
+                var column = new StackPanel { Margin=new Thickness(12) };
+                var title=new TextBlock { Text=TeamTitle(team,mine), FontWeight=FontWeights.Bold, Margin=new Thickness(0,0,0,8) };
+                title.SetResourceReference(ForegroundProperty,team);
+                column.Children.Add(title);
+                foreach (var (name,id) in names.Zip(ids))
+                    column.Children.Add(new TextBlock { Text=string.IsNullOrWhiteSpace(name) ? "#"+id : name,
+                        ToolTip="#"+id, Margin=new Thickness(0,6,0,6), TextTrimming=TextTrimming.CharacterEllipsis });
+                var card=new Border { Child=column, CornerRadius=new CornerRadius(10), Margin=new Thickness(4) };
+                card.SetResourceReference(Border.BackgroundProperty,"Panel");
+                roster.Children.Add(card);
+            }
+            RosterColumn(source.OwnTeam,true,source.OwnNames,source.OwnPlayerIds);
+            RosterColumn(source.OwnTeam=="Alpha" ? "Bravo" : "Alpha",false,source.Names,source.RowPlayerIds);
+            details.Children.Add(roster);
+        }
         var window = new Window { Owner = this, Title = Locale.T("Played together"), Width = 760,
             Height = Math.Min(740, SystemParameters.WorkArea.Height - 24), MinWidth = 540,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
+        ((ScrollViewer)window.Content).SetResourceReference(BackgroundProperty,"Base");
         window.SetResourceReference(IconProperty, "WindowIcon");
         window.SetResourceReference(BackgroundProperty, "Base");
         window.SetResourceReference(ForegroundProperty, "Ink");
         window.SourceInitialized += (_, _) => ApplyTitleBar(window);
+        if (initial==null) window.Height=Math.Min(window.Height,415);
+        bool loading=false;
+        void Availability()
+        {
+            load.IsEnabled=loading ? CanStop : Idle && !Preferences.Offline;
+            if (Preferences.Offline) notice.Text=Locale.Privacy("Offline");
+            else if (notice.Text==Locale.Privacy("Offline")) notice.Text=Locale.T("Up to 30 reports per player. Same side does not confirm a party.");
+        }
+        void StateChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (!ReferenceEquals(window,togetherDialog)) return;
+            if (e.PropertyName==nameof(CanCheckTogether) && (current==null || HistoryKey(current)!=HistoryKey(source)))
+                window.Close();
+            else if (e.PropertyName is nameof(Idle) or nameof(CanStop) or nameof(CanCheckTogether)) Availability();
+        }
+        Availability();
+        PropertyChanged+=StateChanged;
+        window.Closed+=(_,_)=>{
+            PropertyChanged-=StateChanged;
+            if (loading && CanStop) StopSearchClick(load,new RoutedEventArgs());
+        };
+        load.Click+=async (_,args)=>{
+            if (loading) { StopSearchClick(load,args); return; }
+            if (selfTestReport!=null || Preferences.Offline || !CanCheckTogether || current==null || HistoryKey(current)!=HistoryKey(source)) return;
+            Busy=true;
+            try
+            {
+                if (!Preferences.ThirdPartyApis)
+                {
+                    consentOwner=window;
+                    try { Preferences.ThirdPartyApis=true; }
+                    finally { consentOwner=null; }
+                    if (!Preferences.ThirdPartyApis || !window.IsVisible) return;
+                }
+                loading=true;
+                load.Content=Locale.T("Stop");
+                Availability();
+                notice.Text=Status=Locale.T("Checking earlier matches…");
+                var result=await LoadHistoryAsync(source,true);
+                CheckSearchStopped();
+                if (window.IsVisible)
+                {
+                    if (initial==null && window.Height==415) window.Height=Math.Min(740,SystemParameters.WorkArea.Height-24);
+                    Display(result);
+                }
+                Status=notice.Text;
+            }
+            catch (OperationCanceledException) { notice.Text=Locale.T("Stopped. Completed results kept."); }
+            catch (Exception ex) { if (!closed) notice.Text=Status=ex.Message; }
+            finally
+            {
+                loading=false;
+                load.Content=Locale.Privacy("LoadHistory");
+                await FinishBusyAsync();
+                Availability();
+            }
+        };
         return window;
     }
     StackPanel TogetherSide(JsonElement report, SourceContext source, string[] idsForSide, string[] namesForSide)

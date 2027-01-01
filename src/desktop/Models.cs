@@ -33,6 +33,13 @@ public static class Wire
 
 public class Settings : Notify
 {
+    string wallpaperPath = "";
+    double wallpaperOpacity = .35;
+    bool wallpaperFit;
+    public string WallpaperPath { get => wallpaperPath; set => Set(ref wallpaperPath, value ?? ""); }
+    public double WallpaperOpacity { get => wallpaperOpacity; set => Set(ref wallpaperOpacity, Math.Clamp(value, 0, .65)); }
+    public bool WallpaperFit { get => wallpaperFit; set => Set(ref wallpaperFit, value); }
+
     bool offline;
     public bool Offline
     {

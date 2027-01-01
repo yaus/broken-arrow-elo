@@ -84,6 +84,9 @@
 
      </Grid>
     </Border>
+    <Border Grid.Row="1" IsHitTestVisible="False" ClipToBounds="True">
+     <Image x:Name="Wallpaper" Opacity="{Binding Preferences.WallpaperOpacity}" RenderOptions.BitmapScalingMode="HighQuality"/>
+    </Border>
     <Grid Grid.Row="1" Margin="22,13,22,0">
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
      <DockPanel Margin="0,0,0,13">
@@ -412,6 +415,33 @@
                    AutomationProperties.Name="{DynamicResource Ui.InterfaceLanguage}" Width="210" HorizontalAlignment="Right"/>
         </DockPanel>
        </Border>
+       <Border x:Name="WallpaperCard" Style="{StaticResource Card}" Margin="0,0,0,14">
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition Width="174"/><ColumnDefinition/><ColumnDefinition Width="228"/></Grid.ColumnDefinitions>
+         <Border CornerRadius="8" Background="{DynamicResource Base}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Padding="4">
+          <Grid Height="90" ClipToBounds="True">
+           <Image Source="{DynamicResource AppLogo}" Height="38" Opacity=".3" Visibility="{Binding NoWallpaper,Converter={StaticResource BoolVisibility}}"/>
+           <Image Source="{Binding ElementName=Wallpaper,Path=Source}" Stretch="{Binding ElementName=Wallpaper,Path=Stretch}" Opacity="{Binding Preferences.WallpaperOpacity}"/>
+          </Grid>
+         </Border>
+         <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+          <TextBlock Text="{DynamicResource Privacy.Wallpaper}" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock x:Name="WallpaperStatus" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,3,0,8"/>
+          <WrapPanel>
+           <Button Content="{DynamicResource Privacy.ChooseImage}" Click="ChooseWallpaper" Padding="10,5" Margin="0,0,8,0"/>
+           <Button Content="{DynamicResource Privacy.RemoveImage}" Click="RemoveWallpaper" Padding="10,5" IsEnabled="{Binding HasWallpaper}"/>
+          </WrapPanel>
+         </StackPanel>
+         <StackPanel Grid.Column="2" VerticalAlignment="Center" IsEnabled="{Binding HasWallpaper}">
+          <DockPanel>
+           <TextBlock DockPanel.Dock="Right" Text="{Binding Preferences.WallpaperOpacity,StringFormat={}{0:P0}}" Foreground="{DynamicResource Accent}"/>
+           <TextBlock Text="{DynamicResource Privacy.ImageOpacity}" TextWrapping="Wrap"/>
+          </DockPanel>
+          <Slider Minimum="0" Maximum=".65" TickFrequency=".05" IsSnapToTickEnabled="True" Margin="0,6,0,10" Value="{Binding Preferences.WallpaperOpacity,Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Privacy.ImageOpacity}"/>
+          <CheckBox Content="{DynamicResource Privacy.ImageFit}" IsChecked="{Binding Preferences.WallpaperFit}"/>
+         </StackPanel>
+        </Grid>
+       </Border>
        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
         <StackPanel>
          <DockPanel>
@@ -538,6 +568,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.3.11   ·   Background images" FontWeight="SemiBold"/>
+         <TextBlock Text="Choose a local background image and adjust its opacity and fit. Played Together now has an explicit Load BATrace history button." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.10   ·   Custom themes" FontWeight="SemiBold"/>
          <TextBlock Text="Customize 25 colors with live previews, contrast checks and reusable YAML themes." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.9   ·   Aligned overlay statistics" FontWeight="SemiBold"/>

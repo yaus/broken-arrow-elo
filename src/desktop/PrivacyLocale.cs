@@ -7,6 +7,13 @@ public static partial class Locale
     static int privacyLanguage;
     static readonly Dictionary<string, string[]> PrivacyText = new()
     {
+        ["LoadHistory"] = ["Load BATrace history","載入 BATrace 紀錄","加载 BATrace 记录","BATrace-Verlauf laden","Cargar historial de BATrace","Charger l’historique BATrace","Загрузить историю BATrace","BATrace の履歴を読み込む","BATrace 기록 불러오기"],
+        ["Wallpaper"] = ["Background image","背景圖片","背景图片","Hintergrundbild","Imagen de fondo","Image de fond","Фоновое изображение","背景画像","배경 이미지"],
+        ["ChooseImage"] = ["Choose image","選擇圖片","选择图片","Bild wählen","Elegir imagen","Choisir une image","Выбрать файл","画像を選択","이미지 선택"],
+        ["RemoveImage"] = ["Remove","移除","移除","Entfernen","Quitar","Retirer","Убрать","解除","제거"],
+        ["ImageFit"] = ["Fit entire image","顯示完整圖片","显示完整图片","Ganzes Bild anzeigen","Ajustar imagen completa","Afficher l’image entière","Показать целиком","画像全体を表示","전체 이미지 맞춤"],
+        ["ImageOpacity"] = ["Image opacity","圖片不透明度","图片不透明度","Bilddeckkraft","Opacidad de imagen","Opacité de l’image","Непрозрачность","画像の不透明度","이미지 불투명도"],
+        ["ImageUnavailable"] = ["Image unavailable","圖片無法使用","图片不可用","Bild nicht verfügbar","Imagen no disponible","Image indisponible","Изображение недоступно","画像を表示できません","이미지를 사용할 수 없음"],
         ["Customize"] = ["Customize theme","自訂主題","自定义主题","Design anpassen","Personalizar tema","Personnaliser le thème","Настроить тему","テーマを編集","테마 편집"],
         ["ThemeSave"] = ["Save and apply","儲存並套用","保存并应用","Speichern und anwenden","Guardar y aplicar","Enregistrer et appliquer","Сохранить и применить","保存して適用","저장 및 적용"],
         ["ResetColor"] = ["Reset color","重設顏色","重置颜色","Farbe zurücksetzen","Restablecer color","Réinitialiser la couleur","Сбросить цвет","色をリセット","색상 초기화"],

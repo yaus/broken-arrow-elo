@@ -374,5 +374,30 @@ public partial class MainWindow
             editor.Close();
         }
         report["theme_editor_checked"]=true;
+        var wallpaperFile=Path.Combine(directory,"wallpaper-fixture.png");
+        File.WriteAllBytes(wallpaperFile,EncodeBitmap(sample));
+        Preferences.WallpaperOpacity=.45;
+        Preferences.WallpaperPath=wallpaperFile;
+        SelectPage(0);
+        await SettleLayout();
+        if (Wallpaper.Source==null || Wallpaper.Stretch!=Stretch.UniformToFill ||
+            Wallpaper.Opacity!=.45 || !OverviewPage.Resources.Contains("Panel"))
+            throw new InvalidOperationException("Background fill failed");
+        RenderContent(Path.Combine(directory,"wallpaper-dashboard.png"));
+        Preferences.WallpaperFit=true;
+        SelectPage(2);
+        SettingsPage.ScrollToTop();
+        await SettleLayout();
+        var restoredSettings=JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(Preferences,Wire.Options),Wire.Options)!;
+        if (Wallpaper.Stretch!=Stretch.Uniform || restoredSettings.WallpaperPath!=wallpaperFile || !restoredSettings.WallpaperFit)
+            throw new InvalidOperationException("Background persistence failed");
+        RenderContent(Path.Combine(directory,"wallpaper-settings.png"));
+        Preferences.WallpaperPath=wallpaperFile+".missing";
+        if (!NoWallpaper || OverviewPage.Resources.Contains("Panel")) throw new InvalidOperationException("Missing wallpaper fallback failed");
+        RemoveWallpaper(this,new RoutedEventArgs());
+        if (HasWallpaper || !File.Exists(wallpaperFile)) throw new InvalidOperationException("Wallpaper removal failed");
+        SelectPage(0);
+        await SettleLayout();
+        report["wallpaper_checked"]=true;
     }
 }

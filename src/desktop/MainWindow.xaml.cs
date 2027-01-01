@@ -191,6 +191,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Height = Math.Clamp(workArea.Height - 24, MinHeight, Height);
         ApplyMenu();
         DataContext = this;
+        if (report != null) Preferences.WallpaperPath = "";
+        LoadWallpaper();
         RefreshSimulation();
         WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 0, ResizeBorderThickness = new(6), GlassFrameThickness = new(0), CornerRadius = new(0) });
         engine.Progress += message => Dispatcher.BeginInvoke(() => { if (!closed && Busy && !Stopping) Status = message; });
@@ -240,6 +242,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SelectPage(0);
     }
 
+    Window? consentOwner;
     bool consentOpen;
     bool ConfirmRisk(string name)
     {
@@ -247,7 +250,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         consentOpen = true;
         try
         {
-            return AskPrivacy(ConsentTitle(name), Locale.Privacy(name) + "\n\n" + Locale.Privacy("Responsibility"));
+            return AskPrivacy(ConsentTitle(name), Locale.Privacy(name) + "\n\n" + Locale.Privacy("Responsibility"), consentOwner);
         }
         finally { consentOpen = false; }
     }
@@ -280,6 +283,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     async void PreferencesChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (selfTestReport == null) SaveSettings();
+        if (e.PropertyName == nameof(Settings.WallpaperPath)) LoadWallpaper();
+        if (e.PropertyName is nameof(Settings.WallpaperFit) or nameof(Settings.WallpaperOpacity)) UpdateWallpaper();
         if (e.PropertyName == nameof(Settings.OverlayLocked)) Simulation.SetLocked(Preferences.OverlayLocked);
         if (selfTestReport == null && e.PropertyName is (nameof(Settings.OverlayEnabled) or nameof(Settings.OverlayLocked) or nameof(Settings.OverlayGameOnly)))
             SyncOverlay();
@@ -321,6 +326,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (e.PropertyName is nameof(Settings.Palette) or nameof(Settings.MatchIcon))
         {
             ApplyPalette();
+            UpdateWallpaper();
             RefreshSimulation();
             if (selfTestReport == null)
             {
@@ -1542,17 +1548,29 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             pairs=new[]{new { ids=ids.Take(2), games=new[]{"101","102","103","104"}, opposed=0 }} };
         var demo = JsonSerializer.SerializeToElement(new { own=DemoSide(current.OwnPlayerIds), total=0, links=Array.Empty<object>(),
             failed=current.RowPlayerIds, coverage=current.RowPlayerIds.ToDictionary(id=>id,_=>0), groups=Array.Empty<object>(), pairs=Array.Empty<object>() });
+        var beforeLoad=TogetherWindow(null,groupSource);
+        beforeLoad.ShowActivated=false;
+        beforeLoad.Show();
+        await SettleLayout();
+        RenderVisual((FrameworkElement)beforeLoad.Content,Path.Combine(directory,"before-batrace.png"));
+        beforeLoad.Close();
         var teamWindow = TogetherWindow(demo, groupSource);
         teamWindow.ShowActivated=false;
         teamWindow.Show();
         await SettleLayout();
         var sidePanel = (StackPanel)((ScrollViewer)teamWindow.Content).Content;
-        var teamTabs = (WrapPanel)sidePanel.Children[0];
+        var teamTabs = (WrapPanel)sidePanel.Children[2];
+        if (((WrapPanel)sidePanel.Children[0]).Children[0] is not Button historyButton ||
+            historyButton.Content.ToString()!=Locale.Privacy("LoadHistory")) throw new InvalidOperationException("History button missing.");
+        report["batrace_button_checked"]=true;
         RenderVisual((FrameworkElement)teamWindow.Content, Path.Combine(directory, "own-together.png"));
-        var sideBody=(StackPanel)sidePanel.Children[1];
+        var sideBody=(StackPanel)sidePanel.Children[3];
         var ownContent=sideBody.Children[0];
         ((Button)teamTabs.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (sideBody.Children[0]==ownContent) throw new InvalidOperationException("Team report did not switch.");
+        ((Button)teamTabs.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (((StackPanel)sideBody.Children[0]).Children.Count!=((StackPanel)ownContent).Children.Count)
+            throw new InvalidOperationException("Could not return to own matches.");
         teamWindow.Close();
         report["own_queue_chains_checked"] = true;
         if (chains.Count != 2 || ChainCanvas.Children.Count != 3 || Ratings[2].QueueScore != 85)
@@ -1600,7 +1618,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.10") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.11") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());
