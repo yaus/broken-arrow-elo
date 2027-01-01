@@ -120,6 +120,84 @@ def compare(histories, fight_id, before):
                 coverage={pid: len(ids - conflicts) for pid, ids in coverage.items()}, total=len(keys))
 
 
+def session_history(data):
+    """Compare completed matches from the same log without treating them as provider histories."""
+    from pathlib import Path
+    from roster_watch import latest_roster, match_outcome
+    if data.get('source_kind') != 'log' or not data.get('own_players'):
+        return None
+    path = Path(data['path'])
+    try:
+        if path.stat().st_size > 20_000_000:
+            return None
+        text = path.read_text(encoding='utf-8', errors='replace')
+        archive = {}
+        latest_roster(text, path, archive=archive)
+    except (OSError, ValueError):
+        return None
+    fight = str(data.get('fight_id', ''))
+    before = event_timestamp(data.get('timestamp', ''))
+    if not before or fight not in archive:
+        return None
+    lines = text.splitlines()
+    completed = []
+    skipped = 0
+    for fid, roster in reversed(list(archive.items())[:list(archive).index(fight)][-30:]):
+        search_control.checkpoint()
+        if str(roster.own_id) != str(data['own_id']):
+            break
+        state, _, ended = match_outcome(lines, fid)
+        end = event_timestamp(ended) if ended else None
+        if not end or end >= before:
+            continue
+        if state == 'likely_cancelled':
+            skipped += 1
+            continue
+        if state == 'ended':
+            completed.append((end, fid, roster))
+    if not completed:
+        return None
+    completed.sort(reverse=True)
+
+    def side(players):
+        ids = [str(p['id']) for p in players]
+        wanted = set(ids)
+        histories = {pid: [] for pid in ids}
+        streak = 0
+        for index, (end, fid, roster) in enumerate(completed):
+            teams = [{str(p['id']) for p in group} for group in (roster.allies, roster.enemies)]
+            if index == streak and wanted in teams and (index or before-end <= 5400):
+                streak += 1
+            seats = {pid: dict(Id=pid, TeamId=team) for team, members in enumerate(teams) for pid in members}
+            for pid in wanted.intersection(seats):
+                histories[pid].append(dict(matchId=fid, data=dict(EndTime=end, Data=seats)))
+        result = compare(histories, fight, before)
+        # A local log only covers the owner's games. Do not score other players' queue persistence.
+        result.update(local=True, failed=[], skipped=skipped, links=[])
+        if streak and len(wanted) == 5:
+            result['links'] = [dict(ids=ids, count=streak, score=None)]
+        return result
+
+    result = side(data['row_players'])
+    result['own'] = side(data['own_players'])
+    return result
+
+
+def with_local_fallback(report, local):
+    if not local:
+        return report
+
+    def choose(remote, prior):
+        if remote['total'] or not prior['total']:
+            return remote
+        return dict(prior, remote_empty=True, remote_failed=len(remote['failed']))
+
+    result = choose(report, local)
+    if 'own' in report:
+        result['own'] = choose(report['own'], local['own'])
+    return result
+
+
 def check(data):
     ids = [str(p['id']) for p in data.get('row_players', [])]
     before = event_timestamp(data.get('timestamp'))

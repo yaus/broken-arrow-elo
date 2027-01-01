@@ -26,6 +26,28 @@ class BridgeTests(unittest.TestCase):
         self.data = roster.data()
         self.context = self.engine.context(self.data)
 
+    def test_session_full_stack_with_empty_remote_and_cancellation(self):
+        text = ""
+        for fid, minute, points in [(1, 5, 1000), (2, 15, 800)]:
+            text += roster_text(fight=fid)
+            text += f"Log: [NET_ROOM] | Action=Entered | RoomType=GameRoom | FightId={fid}\n"
+            text += f"[2026-10-29 18:{minute:02d}:00.123]\nLog: [NET_ROOM] | Cause=MatchEnded | FightId={fid}\nLog: TOTAL POINTS: {points}\n"
+        text += roster_text(fight=3, own_team="Bravo").replace("18:04:", "18:20:")
+        file = self.folder / "game.log"
+        file.write_text(text)
+        ctx = self.engine.context(latest_roster(text, file)[0].data())
+        local = ctx["session_history"]["own"]
+        self.assertEqual((local["total"], local["skipped"]), (1, 1))
+        self.assertEqual(local["links"], [dict(ids=ctx["own_player_ids"], count=1, score=None)])
+        with patch.object(core.Lookup, "batrace_request", return_value={"matches": []}):
+            report = self.engine.handle(dict(op="teammates", token=ctx["token"], third_party=True))
+        self.assertTrue(report["own"]["remote_empty"])
+        self.assertEqual(report["own"]["links"], local["links"])
+        for changed in [text.replace("18:20:", "21:20:"),text.replace("ID: 4,", "ID: 44,", 2)]:
+            file.write_text(changed)
+            ctx = self.engine.context(latest_roster(changed, file)[0].data())
+            self.assertFalse(ctx["session_history"]["own"]["links"])
+
     def test_default_does_not_query_community_or_cached_profiles(self):
         with patch('engine_bridge.query_players') as community, patch('engine_bridge.identities') as ids,              patch('engine_bridge.match_report.fetch_report', return_value={}):
             ids.get.return_value = None

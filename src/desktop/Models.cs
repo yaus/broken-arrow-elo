@@ -173,6 +173,7 @@ public class SourceContext
     public string DeckFaction { get; set; } = "";
     public string MapName { get; set; } = "";
     public int?[] OwnScreenshotElos { get; set; } = [];
+    public JsonElement? SessionHistory { get; set; }
     public string[] OwnPlayerIds { get; set; } = [];
     public string[] OwnNames { get; set; } = [];
     public string[] RowPlayerIds { get; set; } = [];

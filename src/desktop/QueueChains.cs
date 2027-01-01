@@ -9,7 +9,7 @@ namespace BrokenArrowElo;
 
 public partial class MainWindow
 {
-    sealed record QueueGroup(Rating[] Players, int Score, int Count);
+    sealed record QueueGroup(Rating[] Players, int? Score, int Count);
     readonly List<QueueGroup> chains = new();
     Point[] chainPositions = [];
 
@@ -20,7 +20,7 @@ public partial class MainWindow
     {
         var selected = SelectedRating;
         chainPositions = ownPositions = [];
-        JsonElement? enemy = current != null && SameHistory(current) ? history : null;
+        JsonElement? enemy = current != null && SameHistory(current) ? history : current?.SessionHistory;
         UpdateSide(Ratings, chains, ChainCanvas, enemy);
         UpdateSide(OwnRatings, ownChains, OwnChainCanvas,
             enemy is JsonElement data && data.TryGetProperty("own", out var own) ? own : null);
@@ -42,7 +42,7 @@ public partial class MainWindow
                 var ids = group.GetProperty("ids").EnumerateArray().Select(x => x.GetString()).ToHashSet();
                 var members = rows.Where(r => r.MatchType == "local roster ID" && ids.Contains(r.PlayerId)).ToArray();
                 if (members.Length < 2 || members.Length != ids.Count || members.Select(r => r.PlayerId).Distinct().Count() != ids.Count) continue;
-                var score = group.GetProperty("score").GetInt32();
+                int? score = group.GetProperty("score").ValueKind==JsonValueKind.Number ? group.GetProperty("score").GetInt32() : null;
                 foreach (var member in members) member.QueueScore = score;
                 groups.Add(new(members, score, group.GetProperty("count").GetInt32()));
             }
@@ -106,7 +106,8 @@ public partial class MainWindow
             offset += centers.Length;
             string color = lane == 0 ? "Alpha" : "Bravo";
             string tip = string.Join("  ·  ", group.Players.Select(p => p.Player)) +
-                $"\n{Locale.T("Queue score")} {group.Score}/100   ·   {Locale.T("Same side")} {group.Count}\n" +
+                (group.Score.HasValue ? $"\n{Locale.T("Queue score")} {group.Score}/100" : $"\n{Locale.Privacy("RepeatFive")}") +
+                $"   ·   {Locale.T("Same side")} {group.Count}\n" +
                 Locale.T("Possible shared queue for this match. The score measures repeat teaming, not a verified party probability.");
             for (int i = 1; i < centers.Length; i++)
             {

@@ -78,7 +78,8 @@ class NetworkPolicy:
                 with self.lock:
                     stats["failures"] += 1
                 raise
-            if cacheable and result and len(json.dumps(result)) <= 256000:
+            empty_history = provider == "BATrace" and isinstance(result, dict) and result.get("matches") == []
+            if cacheable and result and not empty_history and len(json.dumps(result)) <= 256000:
                 with self.lock:
                     self.cache[url] = (time.monotonic() + 900, deepcopy(result), client.received_at)
                     while len(self.cache) > 128:

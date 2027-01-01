@@ -14,6 +14,7 @@ import threading
 import queue
 import search_control
 import match_report
+import teammates
 from network_policy import NetworkPolicy
 import sqlite3
 from local_history import History
@@ -39,6 +40,8 @@ class Engine:
 
     def context(self, data):
         token = uuid4().hex
+        if data.get("source_kind") == "log":
+            data["session_history"] = teammates.session_history(data)
         self.contexts[token] = data
         while len(self.contexts) > 24:
             self.contexts.popitem(last=False)
@@ -61,6 +64,7 @@ class Engine:
                 'own_screenshot_elos': data.get('own_screenshot_elos', []),
                 'own_player_ids': [str(p['id']) for p in data.get('own_players', [])],
                 'own_names': [p['name'] for p in data.get('own_players', [])],
+                'session_history': data.get('session_history'),
                 'row_player_ids': [str(p['id']) for p in data.get('row_players', [])],
                 'unreadable_player_ids': data.get('unreadable_player_ids', []),
                 'match_state': data.get('match_state', ''), 'match_state_reason': data.get('match_state_reason', ''),
@@ -177,7 +181,8 @@ class Engine:
                     context = self.context(roster.data())
                     self.roster_key, self.roster_token = roster.key, context['token']
                 else:
-                    self.contexts[self.roster_token] = roster.data()
+                    prior = self.contexts[self.roster_token].get('session_history')
+                    self.contexts[self.roster_token] = dict(roster.data(), session_history=prior)
                     context = self.describe(self.roster_token)
             shot = None
             if request.get('screenshots', True):
@@ -207,8 +212,8 @@ class Engine:
         if op == 'teammates':
             if not allowed:
                 raise core.ToolError('Played-together history requires third-party APIs.')
-            import teammates
-            return teammates.check(self.contexts.get(request['token'], {}))
+            data = self.contexts.get(request['token'], {})
+            return teammates.with_local_fallback(teammates.check(data), data.get('session_history'))
         if op == 'own_lookup':
             data = self.contexts.get(request['token'])
             if data is None:

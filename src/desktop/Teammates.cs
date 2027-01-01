@@ -65,7 +65,7 @@ public partial class MainWindow
     {
         if (!CanCheckTogether || current is not { } source) return;
         togetherDialog?.Close();
-        var dialog=TogetherWindow(SameHistory(source) ? history : null, source);
+        var dialog=TogetherWindow(SameHistory(source) ? history : source.SessionHistory, source);
         togetherDialog=dialog;
         dialog.Closed+=(_,_)=>togetherDialog=null;
         dialog.Show();
@@ -115,7 +115,7 @@ public partial class MainWindow
                 ShowSide(selectedOwn);
             }
             else SelectSide(report, source.RowPlayerIds, source.Names);
-            notice.Text=$"{Locale.T("Previous matches")} · {TogetherSummary(report,"total")} · BATrace";
+            notice.Text=$"{Locale.T("Previous matches")} · {TogetherSummary(report,"total")}";
         }
         if (initial is JsonElement loaded) Display(loaded);
         else
@@ -244,18 +244,24 @@ public partial class MainWindow
             panel.Children.Add(new Border { Child = grid, BorderBrush = (Brush)FindResource("Edge"), BorderThickness = new Thickness(0,0,0,1) });
         }
         var total = report.GetProperty("total").GetInt32();
-        panel.Children.Add(Label($"{Locale.T("Match")} {source.FightId}   ·   BATrace   ·   {Locale.T("Previous matches")} {total}", 16));
+        bool local=report.TryGetProperty("local",out var origin) && origin.GetBoolean();
+        var provider=local ? Locale.T("Game log") : "BATrace";
+        panel.Children.Add(Label($"{Locale.T("Match")} {source.FightId}   ·   {provider}   ·   {Locale.T("Previous matches")} {total}", 16));
+        if (report.TryGetProperty("remote_empty",out _))
+            panel.Children.Add(Label("BATrace · "+Locale.T(report.GetProperty("remote_failed").GetInt32()>0 ? "Some player histories were unavailable." : "No usable history."),13,"Muted"));
+        if (local && report.GetProperty("skipped").GetInt32()>0)
+            panel.Children.Add(Label($"{Locale.Privacy("Skipped")} {report.GetProperty("skipped")}",12,"Muted"));
         panel.Children.Add(Label(Locale.T("Up to 30 reports per player. Same side does not confirm a party."), 13, "Muted"));
         if (total == 0) Heading("No usable history.");
         else if (report.GetProperty("pairs").GetArrayLength() == 0) Heading("No shared games found in available reports.");
         if (report.GetProperty("links").GetArrayLength() > 0)
         {
-            Heading("Likely groups");
-            panel.Children.Add(Label(Locale.T("Possible shared queue for this match. The score measures repeat teaming, not a verified party probability."), 12, "Muted"));
-            Row(Locale.T("Players"), Locale.T("Same side"), Locale.T("Queue score"), true);
+            Heading(local ? Locale.Privacy("RepeatFive") : "Likely groups");
+            if (!local) panel.Children.Add(Label(Locale.T("Possible shared queue for this match. The score measures repeat teaming, not a verified party probability."), 12, "Muted"));
+            Row(Locale.T("Players"), Locale.T("Same side"), local ? "" : Locale.T("Queue score"), true);
             foreach (var link in report.GetProperty("links").EnumerateArray())
                 Row(string.Join("  ·  ", link.GetProperty("ids").EnumerateArray().Select(id => Name(id.GetString()!))),
-                    link.GetProperty("count").ToString(), $"{link.GetProperty("score").GetInt32()}/100");
+                    link.GetProperty("count").ToString(), local ? "" : $"{link.GetProperty("score").GetInt32()}/100");
         }
         foreach (string key in new[] { "groups", "pairs" })
         {

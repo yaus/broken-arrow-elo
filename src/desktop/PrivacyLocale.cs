@@ -7,6 +7,8 @@ public static partial class Locale
     static int privacyLanguage;
     static readonly Dictionary<string, string[]> PrivacyText = new()
     {
+        ["RepeatFive"] = ["Same five players again · game log","相同五人再次同隊 · 遊戲日誌","相同五人再次同队 · 游戏日志","Wieder dieselben fünf Spieler · Spielprotokoll","Mismos cinco jugadores · registro","Même groupe de cinq · journal","Та же пятёрка · журнал","同じ5人が再び同チーム · ログ","동일한 5인 팀 · 로그"],
+        ["Skipped"] = ["Likely cancellations excluded","已排除疑似取消場次","已排除可能取消的场次","Vermutlich abgebrochene Spiele ausgeschlossen","Cancelaciones probables excluidas","Annulations probables exclues","Исключено вероятных отмен","キャンセルの可能性がある試合を除外","취소 추정 경기 제외"],
         ["LoadHistory"] = ["Load BATrace history","載入 BATrace 紀錄","加载 BATrace 记录","BATrace-Verlauf laden","Cargar historial de BATrace","Charger l’historique BATrace","Загрузить историю BATrace","BATrace の履歴を読み込む","BATrace 기록 불러오기"],
         ["Wallpaper"] = ["Background image","背景圖片","背景图片","Hintergrundbild","Imagen de fondo","Image de fond","Фоновое изображение","背景画像","배경 이미지"],
         ["ChooseImage"] = ["Choose image","選擇圖片","选择图片","Bild wählen","Elegir imagen","Choisir une image","Выбрать файл","画像を選択","이미지 선택"],

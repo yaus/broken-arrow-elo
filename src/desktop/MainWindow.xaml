@@ -568,6 +568,8 @@
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.3.12   ·   Local lineup detection" FontWeight="SemiBold"/>
+         <TextBlock Text="Played Together can show repeated five-player lineups from the current game log when BATrace has no history." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.11   ·   Background images" FontWeight="SemiBold"/>
          <TextBlock Text="Choose a local background image and adjust its opacity and fit. Played Together now has an explicit Load BATrace history button." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.10   ·   Custom themes" FontWeight="SemiBold"/>

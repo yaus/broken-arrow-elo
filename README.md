@@ -6,7 +6,7 @@ A Windows companion for comparing Broken Arrow teams from game logs and screensh
 
 ## Played together
 
-Load a complete game-log roster and choose **Played together → Load BATrace history**. Opening the panel alone makes no requests. If community APIs are off, the button asks before enabling them. Offline mode blocks loading. Switch between your team and the enemy team to compare up to 30 previous reports per player. Chain links group likely teammates on each side independently. A shared history cannot confirm a party. Automatic group checks require fresh consent in 3.3.8 because the request now includes your team.
+Load a complete game-log roster and choose **Played together → Load BATrace history**. Opening the panel alone makes no requests. The current game log supplies local evidence if BATrace returns no usable reports. An identical five-player lineup in the immediately preceding completed game within 90 minutes is linked without a queue score. Likely cancellations do not count. If community APIs are off, the button asks before enabling them. Offline mode blocks loading. Switch between your team and the enemy team to compare up to 30 previous reports per player. Chain links group likely teammates on each side independently. A shared history cannot confirm a party. Automatic group checks require fresh consent in 3.3.8 because the request now includes your team.
 
 ## Privacy and API activity
 
