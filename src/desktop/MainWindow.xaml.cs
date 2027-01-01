@@ -242,7 +242,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SelectPage(0);
     }
 
-    Window? consentOwner;
+
     bool consentOpen;
     bool ConfirmRisk(string name)
     {
@@ -250,7 +250,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         consentOpen = true;
         try
         {
-            return AskPrivacy(ConsentTitle(name), Locale.Privacy(name) + "\n\n" + Locale.Privacy("Responsibility"), consentOwner);
+            return AskPrivacy(ConsentTitle(name), Locale.Privacy(name) + "\n\n" + Locale.Privacy("Responsibility"), null);
         }
         finally { consentOpen = false; }
     }
@@ -283,6 +283,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     async void PreferencesChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (selfTestReport == null) SaveSettings();
+        if (e.PropertyName == nameof(Settings.DeserterWarningPercent))
+        {
+            foreach (var row in Ratings.Concat(OwnRatings))
+            {
+                row.WarningPercent = Preferences.DeserterWarningPercent;
+                row.RefreshLabels();
+            }
+            RefreshSimulation();
+        }
         if (e.PropertyName == nameof(Settings.WallpaperPath)) LoadWallpaper();
         if (e.PropertyName is nameof(Settings.WallpaperFit) or nameof(Settings.WallpaperOpacity)) UpdateWallpaper();
         if (e.PropertyName == nameof(Settings.OverlayLocked)) Simulation.SetLocked(Preferences.OverlayLocked);
@@ -538,8 +547,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         if (ProviderHealth.AccessDenied(Ratings.Concat(OwnRatings)))
             Status += "   •   Profile access denied (403)";
-        if (Preferences.ThirdPartyApis && Preferences.AutoTogether && current.Kind == "log")
-            await AutoTogetherAsync(current);
         CheckSearchStopped();
         await LoadMapRates();
         CheckSearchStopped();
@@ -554,7 +561,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var view = (System.Windows.Data.ListCollectionView)System.Windows.Data.CollectionViewSource.GetDefaultView(OwnRatings);
         if (view.CustomSort != null) view.CustomSort = null;
         OwnRatings.Clear();
-        foreach (var player in players.GroupBy(r => r.PlayerId == "" ? r.QueriedName : r.PlayerId).Select(g => g.First())) OwnRatings.Add(player);
+        foreach (var player in players.GroupBy(r => r.PlayerId == "" ? r.QueriedName : r.PlayerId).Select(g => g.First())) { player.WarningPercent = Preferences.DeserterWarningPercent; OwnRatings.Add(player); }
         UpdateChains();
         Changed(nameof(OwnRatingsEmpty));
         (OwnDeserterLabel, OwnDeserterDetails) = DeserterStats.Team(players);
@@ -572,7 +579,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         string? previousSelection = SelectedRating?.PlayerId;
         var tableView = (System.Windows.Data.ListCollectionView)System.Windows.Data.CollectionViewSource.GetDefaultView(Ratings);
         if (tableView.CustomSort != null) tableView.CustomSort = null;
-        Ratings.Clear(); foreach (var row in rows) Ratings.Add(row);
+        Ratings.Clear(); foreach (var row in rows) { row.WarningPercent = Preferences.DeserterWarningPercent; Ratings.Add(row); }
         UpdateChains();
         UpdateTeamAverage();
         SelectedRating = Ratings.FirstOrDefault(r => previousSelection != null && r.PlayerId == previousSelection) ?? Ratings.FirstOrDefault();
@@ -1206,6 +1213,18 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             new Rating { RankedGames = 100 }.HighDeserterRate ||
             new Rating { RankedGames = 0, RankedLeaves = 1 }.HighDeserterRate)
             throw new InvalidOperationException("Player name warning must apply only to valid deserter rates strictly above 5%.");
+        var originalWarning = Preferences.DeserterWarningPercent;
+        var warningSample = new Rating { RankedGames=100, RankedLeaves=8 };
+        SetResults([warningSample]);
+        Preferences.DeserterWarningPercent = 8;
+        if (warningSample.HighDeserterRate || WarningSlider.Value != 8)
+            throw new InvalidOperationException("Warning threshold equality failed.");
+        Preferences.DeserterWarningPercent = 7;
+        if (!warningSample.HighDeserterRate || !warningSample.NameDetails.Contains("7%") ||
+            JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(Preferences, Wire.Options), Wire.Options)!.DeserterWarningPercent != 7)
+            throw new InvalidOperationException("Warning refresh or persistence failed.");
+        SetResults([]);
+        Preferences.DeserterWarningPercent = originalWarning;
         report["deserter_name_warning_threshold_checked"] = true;
         if (Environment.GetCommandLineArgs().Contains("--check-clipboard"))
         {
@@ -1559,12 +1578,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         teamWindow.Show();
         await SettleLayout();
         var sidePanel = (StackPanel)((ScrollViewer)teamWindow.Content).Content;
-        var teamTabs = (WrapPanel)sidePanel.Children[2];
-        if (((WrapPanel)sidePanel.Children[0]).Children[0] is not Button historyButton ||
-            historyButton.Content.ToString()!=Locale.Privacy("LoadHistory")) throw new InvalidOperationException("History button missing.");
-        report["batrace_button_checked"]=true;
+        var teamTabs = (WrapPanel)sidePanel.Children[1];
+        if (sidePanel.Children.Count != 3 || sidePanel.Children[0] is not TextBlock) throw new InvalidOperationException("Unexpected history controls.");
+        report["local_history_only"]=true;
         RenderVisual((FrameworkElement)teamWindow.Content, Path.Combine(directory, "own-together.png"));
-        var sideBody=(StackPanel)sidePanel.Children[3];
+        var sideBody=(StackPanel)sidePanel.Children[2];
         var ownContent=sideBody.Children[0];
         ((Button)teamTabs.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (sideBody.Children[0]==ownContent) throw new InvalidOperationException("Team report did not switch.");
@@ -1630,7 +1648,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.12") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.14") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());

@@ -39,10 +39,10 @@ class BridgeTests(unittest.TestCase):
         local = ctx["session_history"]["own"]
         self.assertEqual((local["total"], local["skipped"]), (1, 1))
         self.assertEqual(local["links"], [dict(ids=ctx["own_player_ids"], count=1, score=None)])
-        with patch.object(core.Lookup, "batrace_request", return_value={"matches": []}):
-            report = self.engine.handle(dict(op="teammates", token=ctx["token"], third_party=True))
-        self.assertTrue(report["own"]["remote_empty"])
-        self.assertEqual(report["own"]["links"], local["links"])
+        with patch.object(core.Lookup, "batrace_request") as api:
+            with self.assertRaisesRegex(core.ToolError, "disabled"):
+                self.engine.handle(dict(op="teammates", token=ctx["token"], third_party=True))
+            api.assert_not_called()
         for changed in [text.replace("18:20:", "21:20:"),text.replace("ID: 4,", "ID: 44,", 2)]:
             file.write_text(changed)
             ctx = self.engine.context(latest_roster(changed, file)[0].data())

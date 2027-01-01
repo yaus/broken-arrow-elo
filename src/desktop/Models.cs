@@ -64,7 +64,7 @@ public class Settings : Notify
             logs = screenshots = clipboard = automatic = false;
             gameOnly = true;
         }
-        if (ConsentVersion != 2) autoTogether = false; // Both rosters are now queried.
+        autoTogether = false; // Ignore legacy online group lookup consent.
         ConsentVersion = 2;
         ConfirmRisk = confirm;
     }
@@ -123,6 +123,12 @@ public class Settings : Notify
     public bool OverlayLocked { get => overlayLocked; set => Set(ref overlayLocked, value); }
     public bool OverlayExpanded { get => overlayExpanded; set { if (Set(ref overlayExpanded, value)) Changed(nameof(OverlayMode)); } }
     public double OverlayOpacity { get => overlayOpacity; set => Set(ref overlayOpacity, Math.Clamp(value, 0, 1)); }
+    int deserterWarningPercent = 5;
+    public int DeserterWarningPercent
+    {
+        get => deserterWarningPercent;
+        set => Set(ref deserterWarningPercent, Math.Clamp(value, 0, 100));
+    }
     public double OverlayWidth { get => overlayWidth; set => Set(ref overlayWidth, Math.Clamp(value, 370, 740)); }
     public double? OverlayLeft { get; set; }
     public double? OverlayTop { get; set; }
@@ -267,7 +273,9 @@ public class Rating : Notify
     public int? WinrateLosses { get; set; }
     public string WinrateNote { get; set; } = "";
     public bool HasDeserterStats => RankedGames is > 0 && RankedLeaves is >= 0 && RankedLeaves <= RankedGames;
-    public bool HighDeserterRate => HasDeserterStats && (long)RankedLeaves!.Value * 20 > RankedGames!.Value;
+    internal int WarningPercent { get; set; } = 5;
+    public bool HighDeserterRate => HasDeserterStats && 100L * RankedLeaves!.Value > (long)RankedGames!.Value * WarningPercent;
+    public string DeserterWarning => $"{Locale.Privacy("WarnAbove")} {WarningPercent}%";
     public string DeserterLabel => HasDeserterStats
         ? $"{Locale.T("Deserter")} {100.0 * RankedLeaves!.Value / RankedGames!.Value:0.0}%"
         : Locale.T("Deserter") + " —";
@@ -301,7 +309,7 @@ public class Rating : Notify
     });
     string SourceName => QueriedName != Player ? Field("Entered name", QueriedName) : "";
     public string NameDetails => Join("\n", Player, SourceName, ConfidenceBasis,
-        HighDeserterRate ? $"Deserter rate above 5% — {DeserterDetails}" : "",
+        HighDeserterRate ? $"{DeserterWarning} — {DeserterDetails}" : "",
         Locale.T("Double-click to correct this name. Press Enter to update the player."));
     public string StatusLabel => Locale.T(Status switch
     {

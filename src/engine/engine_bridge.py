@@ -210,10 +210,7 @@ class Engine:
                 return self.context(read_lobby(path, self.output, request.get('language','auto')))
             return self.context(resolve_image(path, self.output, request.get('language', 'auto')))
         if op == 'teammates':
-            if not allowed:
-                raise core.ToolError('Played-together history requires third-party APIs.')
-            data = self.contexts.get(request['token'], {})
-            return teammates.with_local_fallback(teammates.check(data), data.get('session_history'))
+            raise core.ToolError('Online Played Together is disabled. Use local session history.')
         if op == 'own_lookup':
             data = self.contexts.get(request['token'])
             if data is None:

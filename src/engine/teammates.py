@@ -1,8 +1,5 @@
 """Count prior same-side appearances in public 5v5 reports by game ID."""
-from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
-import math
-import broken_arrow_elo as core
 from freshness import event_timestamp
 import search_control
 
@@ -180,61 +177,4 @@ def session_history(data):
 
     result = side(data['row_players'])
     result['own'] = side(data['own_players'])
-    return result
-
-
-def with_local_fallback(report, local):
-    if not local:
-        return report
-
-    def choose(remote, prior):
-        if remote['total'] or not prior['total']:
-            return remote
-        return dict(prior, remote_empty=True, remote_failed=len(remote['failed']))
-
-    result = choose(report, local)
-    if 'own' in report:
-        result['own'] = choose(report['own'], local['own'])
-    return result
-
-
-def check(data):
-    ids = [str(p['id']) for p in data.get('row_players', [])]
-    before = event_timestamp(data.get('timestamp'))
-    if (data.get('source_kind') != 'log' or len(ids) != 5 or len(set(ids)) != 5
-            or not all(pid.isdecimal() and int(pid) > 0 for pid in ids)
-            or not before or not math.isfinite(before) or not str(data.get('fight_id', '')).isdecimal()):
-        raise core.ToolError('Load a complete game log first.')
-    allies = data.get('own_players', [])
-    own = [str(p['id']) for p in allies]
-    if own and (len(own) != 5 or len(set(ids + own)) != 10
-                or not all(pid.isdecimal() and int(pid) > 0 for pid in own)
-                or str(data.get('own_id')) not in own
-                or any(p.get('team') != data.get('own_team') for p in allies)
-                or any(p.get('team') == data.get('own_team') for p in data['row_players'])):
-        raise core.ToolError('Conflicting team IDs. Reload the game log.')
-    control = search_control.current()
-    def fetch(pid):
-        with search_control.bind(control):
-            search_control.checkpoint()
-            try:
-                reply = core.Lookup().batrace_request('/api/players/matches?stbid=' + pid + '&limit=30')
-            except core.ToolError:
-                return None
-            if isinstance(reply, dict) and isinstance(reply.get('matches'), list):
-                return reply['matches']
-            return None
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        players = [pid for pair in zip(ids, own) for pid in pair] if own else ids
-        records = dict(zip(players, pool.map(fetch, players)))
-    search_control.checkpoint()
-
-    def side(roster):
-        result = compare({pid: records[pid] or [] for pid in roster}, data['fight_id'], before)
-        result['failed'] = [pid for pid in roster if records[pid] is None]
-        return result
-
-    result = side(ids)
-    if own:
-        result['own'] = side(own)
     return result

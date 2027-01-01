@@ -28,8 +28,8 @@ public partial class MainWindow
 {
     void RefreshSimulation()
     {
-        static Rating[] Team(string[] names, int average) => names.Select((name,i) => new Rating {
-            MatchedName=name, QueriedName=name, Elo=average+80-i*40, Status="current_elo",
+        Rating[] Team(string[] names, int average) => names.Select((name,i) => new Rating {
+            WarningPercent=Preferences.DeserterWarningPercent, MatchedName=name, QueriedName=name, Elo=average+80-i*40, Status="current_elo",
             RankedWins=56-i*2, RankedTotal=100, RankedGames=100, RankedLeaves=i+1,
             TrackerLevel=i switch { 0=>100, 4=>9, _=>90-i*8 }
         }).ToArray();

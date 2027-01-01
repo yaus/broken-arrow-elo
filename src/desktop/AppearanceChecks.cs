@@ -65,7 +65,7 @@ public partial class MainWindow
         int prompts = 0;
         bool accept = false;
         legacy.PrepareConsent(_ => { prompts++; return accept; });
-        foreach (string key in new[] { "AutoAfterOcr", "WatchLogs", "WatchNew", "WatchClipboard", "SaveHistory", "ThirdPartyApis", "AutoTogether", "OverlayEnabled", "OverlayGameOnly" })
+        foreach (string key in new[] { "AutoAfterOcr", "WatchLogs", "WatchNew", "WatchClipboard", "SaveHistory", "ThirdPartyApis", "OverlayEnabled", "OverlayGameOnly" })
         {
             var prop = typeof(Settings).GetProperty(key)!;
             bool risk = key != "OverlayGameOnly";
@@ -89,7 +89,7 @@ public partial class MainWindow
         offline.Offline=false;
         if (offline.ThirdPartyApis || offline.AutoAfterOcr || offline.AutoTogether)
             throw new InvalidOperationException("Offline permissions restored unexpectedly.");
-        var oldPermissions = new Settings { ConsentVersion=1, AutoTogether=true, ThirdPartyApis=true };
+        var oldPermissions = new Settings { ConsentVersion=2, AutoTogether=true, ThirdPartyApis=true };
         oldPermissions.PrepareConsent(_=>false);
         if (oldPermissions.AutoTogether || !oldPermissions.ThirdPartyApis) throw new InvalidOperationException("Team permission migration failed.");
         report["consent_checked"] = true;

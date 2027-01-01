@@ -9,7 +9,7 @@ public partial class MainWindow
     static readonly Dictionary<string,string> Permissions = new()
     {
         ["AutoAfterOcr"]="LookUpNewPlayersAutomatically", ["ThirdPartyApis"]="CommunityApis",
-        ["AutoTogether"]="AutoTogether", ["WatchClipboard"]="PreviewNewClipboardImages",
+        ["WatchClipboard"]="PreviewNewClipboardImages",
         ["WatchNew"]="WatchNewSteamScreenshots", ["WatchLogs"]="ReadEnemyTeamsFromGameLogs",
         ["SaveHistory"]="SaveHistory", ["OverlayEnabled"]="Overlay", ["OverlayGameOnly"]="GameOnly"
     };
@@ -83,6 +83,7 @@ public partial class MainWindow
             string counts="0 / 0 / 0";
             if (stats.ValueKind==JsonValueKind.Object && stats.TryGetProperty(provider,out var values))
                 counts=string.Join(" / ",new[] {"requests","failures","hits"}.Select(k=>values.GetProperty(k).GetInt32()));
+            if (provider == "BATrace" && counts == "0 / 0 / 0") continue;
             var numbers=Paragraph(counts);
             DockPanel.SetDock(numbers,Dock.Right);
             line.Children.Add(numbers);
