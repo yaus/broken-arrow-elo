@@ -363,7 +363,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             engineReady = true; Changed(nameof(CanStop));
             foreach (var entry in hello.GetProperty("languages").EnumerateObject())
                 Languages.Add(new(entry.Name, entry.Value.GetString()!));
-            if (!Languages.Any(l => l.Code == Preferences.OcrLanguage)) Preferences.OcrLanguage = "auto";
+            if (Languages.Count == 0)
+            {
+                OcrLanguagePicker.Visibility = OcrHint.Visibility = Visibility.Collapsed;
+                OcrInstall.Visibility = Visibility.Visible;
+            }
+            else if (!Languages.Any(l => l.Code == Preferences.OcrLanguage)) Preferences.OcrLanguage = "auto";
             Busy = false;
             if (selfTestReport != null) { await SelfTestAsync(selfTestReport); return; }
             await ScanAsync(initial: true);
@@ -728,8 +733,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     static bool Recent(double? timestamp, double? now = null) => timestamp.HasValue &&
         Math.Abs((now ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000d) - timestamp.Value) <= 300;
 
+    void DownloadOcrClick(object sender, RoutedEventArgs e) =>
+        OpenSite(this, "https://github.com/yaus/broken-arrow-match-intel/releases/download/v3.3.15/BrokenArrow-OCR-win-x64.zip");
+
     async Task ProcessImageAsync(string path, bool automatic = false, bool lobby = false)
     {
+        if (engineReady && Languages.Count == 0)
+        {
+            if (!automatic) Status = Locale.T("Settings") + " → " + Locale.Privacy("OcrPack");
+            return;
+        }
         if (Busy) { pendingLobby = lobby; pendingImage = path; pendingImageAutomatic = automatic; Status = "Approved image queued until the current operation finishes."; return; }
         Busy = true; Status = "Enhancing image and reading player names…";
         try
@@ -1648,7 +1661,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RenderContent(Path.Combine(directory, "settings.png"));
         VersionClick(this, new RoutedEventArgs());
         UpdateLayout();
-        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.14") || !OwnRatings.Any(r => r.TeammateRating != "—"))
+        if (!VersionHistory.IsVisible || !VersionLink.StartsWith("v3.3.15") || !OwnRatings.Any(r => r.TeammateRating != "—"))
             throw new InvalidOperationException("Version history or teammate ratings unavailable.");
         RenderContent(Path.Combine(directory, "version-history.png"));
         HistoryClick(this, new RoutedEventArgs());

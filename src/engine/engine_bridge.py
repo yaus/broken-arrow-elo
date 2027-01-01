@@ -145,7 +145,11 @@ class Engine:
                 return query_players(*args, **kwargs)
             return self.game_players(*args, offline=offline, **kwargs)
         if op == 'hello':
-            return {'version': '2.0', 'languages': language_choices(core.tesseract_binary())}
+            try:
+                binary = core.tesseract_binary()
+            except core.ToolError:
+                return {'version': '2.0', 'languages': {}}
+            return {'version': '2.0', 'languages': language_choices(binary)}
         if op == 'regions':
             from PIL import Image
             from player_regions import bounds

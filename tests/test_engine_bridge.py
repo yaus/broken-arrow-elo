@@ -26,6 +26,11 @@ class BridgeTests(unittest.TestCase):
         self.data = roster.data()
         self.context = self.engine.context(self.data)
 
+    def test_without_ocr_pack(self):
+        with patch.object(core, "tesseract_binary", side_effect=core.ToolError("missing")):
+            self.assertEqual(self.engine.handle(dict(op="hello"))["languages"], {})
+            self.assertIn("roster", self.engine.handle(dict(op="scan", screenshots=False)))
+
     def test_session_full_stack_with_empty_remote_and_cancellation(self):
         text = ""
         for fid, minute, points in [(1, 5, 1000), (2, 15, 800)]:

@@ -1,6 +1,8 @@
 # Broken Arrow Match Intel — C# WPF edition
 
-Open `BrokenArrowElo.exe` in this folder, or the **Broken Arrow Match Intel** desktop shortcut. Keep the folder together. The .NET 10 desktop runtime, local OCR worker and full Tesseract language catalog are bundled. No runtime installer is needed. This is a native C# WPF interface using the existing, tested Python engine for OCR, log correlation and public tracker APIs.
+Download the **Match Intel** ZIP from [Releases](https://github.com/yaus/broken-arrow-match-intel/releases/latest) and extract it to a new folder. Game logs and manual player entry work without OCR. For screenshots and clipboard recognition, close the app and extract **BrokenArrow-OCR-win-x64.zip** into that same folder. Merge the Engine folders. Check that `Engine/tools/tesseract/tesseract.exe` exists beside the other engine files, then restart the app. Recognition runs locally. The pack is also linked under **Settings → Text recognition** when OCR is unavailable.
+
+Open `BrokenArrowElo.exe` in this folder, or the **Broken Arrow Match Intel** desktop shortcut. Keep the folder together. The .NET 10 desktop runtime is bundled. Tesseract and its language catalog are optional. No runtime installer is needed. This is a native C# WPF interface using the existing, tested Python engine for OCR, log correlation and public tracker APIs.
 
 The older Tk interface is available from source in src/engine/windows_app.py.
 

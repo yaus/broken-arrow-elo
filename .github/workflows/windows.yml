@@ -65,6 +65,25 @@ jobs:
           $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
           if ($process.ExitCode -ne 0 -or $result.status -ne 'passed') { throw "Self-test failed. $($result.error)" }
           "Passed: $($result.locales_checked) languages, deck detection $($result.deck_inference_checked)"
+      - name: Split optional OCR pack and test the standalone app
+        shell: pwsh
+        run: |
+          python scripts/split_ocr.py
+          if ($LASTEXITCODE) { throw "OCR split failed" }
+          $app = Resolve-Path dist/BrokenArrowEloWpf/BrokenArrowElo.exe
+          $report = Join-Path $env:RUNNER_TEMP 'core-check.json'
+          $process = Start-Process -FilePath $app -ArgumentList @('--self-test', $report) -Wait -PassThru -WindowStyle Hidden
+          $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if ($process.ExitCode -ne 0 -or $result.status -ne 'passed') { throw "Core check failed. $($result.error)" }
+      - name: Upload optional Windows OCR pack
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: BrokenArrow-OCR-win-x64-${{ github.run_number }}
+          path: dist/BrokenArrowOCR/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 3
       - name: Upload portable Windows ZIP
         if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

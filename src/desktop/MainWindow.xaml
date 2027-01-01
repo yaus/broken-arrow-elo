@@ -562,13 +562,19 @@
           <TextBlock Text="{DynamicResource Ui.ApiLimits}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
          </StackPanel>
          <TextBlock Text="{DynamicResource Ui.TextRecognition}" Style="{StaticResource Section}"/>
-         <TextBlock Text="{DynamicResource Ui.ChooseALanguageForPlayerNames}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+         <StackPanel x:Name="OcrInstall" Visibility="Collapsed">
+          <Button Content="{DynamicResource Privacy.OcrPack}" Click="DownloadOcrClick" IsEnabled="{Binding Preferences.Online}" Margin="0,0,0,6"/>
+          <TextBlock Text="{DynamicResource Privacy.OcrHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+         </StackPanel>
+         <TextBlock x:Name="OcrHint" Text="{DynamicResource Ui.ChooseALanguageForPlayerNames}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,14"/>
          <ComboBox x:Name="OcrLanguagePicker" ItemsSource="{Binding Languages}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding Preferences.OcrLanguage}" AutomationProperties.Name="Text recognition language" IsEnabled="{Binding Idle}"/>
         </StackPanel></Border>
        </Grid>
        <Border x:Name="HistoryCard" Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
         <Button x:Name="HistoryToggle" Content="{Binding HistoryTitle}" Click="HistoryClick" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}"/>
         <StackPanel x:Name="VersionHistory" Visibility="Collapsed" Margin="0,14,0,0">
+         <TextBlock Text="3.3.15   ·   Optional OCR" FontWeight="SemiBold"/>
+         <TextBlock Text="Use game logs without installing OCR. For screenshots, get the separate pack under Text recognition." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.14   ·   Adjustable deserter warning" FontWeight="SemiBold"/>
          <TextBlock Text="Set the warning threshold for both teams in Settings. The dashboard and overlay update immediately." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
          <TextBlock Text="3.3.13   ·   Local Played Together" FontWeight="SemiBold"/>

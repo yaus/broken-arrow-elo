@@ -4,6 +4,10 @@ A Windows companion for comparing Broken Arrow teams from game logs and screensh
 
 [![Windows CI and build](https://github.com/yaus/broken-arrow-match-intel/actions/workflows/windows.yml/badge.svg)](https://github.com/yaus/broken-arrow-match-intel/actions/workflows/windows.yml)
 
+## Windows downloads
+
+Download the **Match Intel** ZIP from [Releases](https://github.com/yaus/broken-arrow-match-intel/releases/latest) and extract it to a new folder. Game logs and manual player entry work without OCR. For screenshots and clipboard recognition, close the app and extract **BrokenArrow-OCR-win-x64.zip** into that same folder. Merge the Engine folders. Check that `Engine/tools/tesseract/tesseract.exe` exists beside the other engine files, then restart the app. Recognition runs locally. The pack is also linked under **Settings → Text recognition** when OCR is unavailable.
+
 ## Played together
 
 Load a complete game-log roster and choose **Played together**. Both teams use only the current local log, even when community APIs are enabled. An identical five-player lineup in the immediately preceding completed game within 90 minutes is linked without a queue score. Likely cancellations do not count. Shared games cannot confirm a party.
@@ -23,7 +27,7 @@ In **Settings**, enable **Offline mode** to block all app API requests and web l
 
 Download the Windows x64 ZIP from the [latest release](https://github.com/yaus/broken-arrow-match-intel/releases/latest). Extract the entire folder and launch **BrokenArrowElo.exe**.
 
-CI compiles the desktop app, tests the Python engine, regenerates icons and runs the packaged app’s self-test on Windows. Pull requests use baseline OCR models. Pushes to main, version tags and manual runs produce the full portable build.
+CI compiles the desktop app, tests the Python engine, regenerates icons and runs the packaged app’s self-test on Windows. Pull requests use baseline OCR models. Pushes to main, version tags and manual runs produce separate app and OCR downloads.
 
 ## Using the dashboard
 
